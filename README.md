@@ -1,2 +1,34 @@
-# pdftoolshub
-Free, privacy-first PDF tools that run in your browser.
+# PDFToolsHub
+
+A free, independent, privacy-first PDF utility website. All document processing runs in the browser. There is no backend, login, analytics or document upload.
+
+## Development
+
+Use Node.js 22.12+ and npm.
+
+```sh
+npm ci
+npm run dev
+npm run build
+npm run preview
+```
+
+The GitHub Actions Pages workflow builds and publishes `dist/` when main is updated. Configure Pages to use GitHub Actions in repository settings.
+
+## Phase 1
+
+17 utilities: merge, split, compress, rotate, organize, extract and delete pages, images to PDF (JPEG/PNG/WebP), PDF to JPG/PNG, text extraction, typed/drawn signature, watermark, page numbers, crop, metadata, and PDF viewer. Search, filters, responsive layout, keyboard navigation and light/dark themes are included. Multiple outputs are bundled in ZIP files.
+
+- Lossless optimization may not reduce file size. Image-based compression removes searchable text, links, forms and cryptographic signatures. The original is returned if compression would increase size.
+- Electronic signatures are visual annotations, not cryptographic signatures. Any PDF modification can invalidate existing digital signatures. Cropping hides content and is not secure redaction.
+- Selectable text extraction is not OCR. Protected PDFs require an unlocked copy. Built-in overlay fonts support Latin and common Windows-1252 characters.
+- Copying pages may discard document-level elements (e.g., bookmarks, forms, attachments, accessibility structure). Complex documents should be reviewed.
+- Input limit: 200 MB / 60 files. Practical limits also depend on browser memory. Rendering output is capped for stability.
+- No accounts or subscriptions. Only the selected theme is stored in localStorage. Document bytes are not sent to a backend.
+- Built with React, TypeScript, Vite, pdf-lib, PDF.js, fflate and Lucide. Phase 1 uses established open-source browser libraries; a custom document engine is a future phase.
+
+## Testing
+
+`npm run build` checks types and bundles production assets. The end-to-end test in `tests/smoke.py` uses Python Playwright, Pillow, PyMuPDF and pypdf. Install those dependencies and Chromium; start `npm run preview -- --host 127.0.0.1` then run `python tests/smoke.py`.
+
+Dependency licenses are retained in their packages; no license is granted for original project code by this README.
