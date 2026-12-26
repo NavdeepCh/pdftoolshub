@@ -53,7 +53,7 @@ function Brand({home}:{home:()=>void}){
 export function Dashboard({active, select, children, dark, setDark, favorites, recent, toggleFavorite, clearRecent}:Props){
   const [view,setView] = useState<View>('All tools');
   const [query,setQuery] = useState('');
-  const [homeCollapsed,setHomeCollapsed] = useState(()=>matchMedia('(max-width: 1180px)').matches);
+  const [homeCollapsed,setHomeCollapsed] = useState(true);
   const [editorCollapsed,setEditorCollapsed] = useState(true);
   const [mobileOpen,setMobileOpen] = useState(false);
   const [list,setList] = useState(()=>{try{return localStorage.getItem('pdfhub-layout')==='list'}catch{return false}});
@@ -122,7 +122,10 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
     <div className="mobile-header"><Brand home={home}/>{themeButton}</div>
     <div className="landscape-content">
       <h1>{inTools?<>Make PDFs work <span>for you.</span></>:labels[view]}</h1>
-      <p className="privacy-line"><ShieldCheck size={18}/>{view==='In progress'?'Planned tools are unavailable for now.':tools.length+' free tools. Your files stay on this device.'}</p>
+      <div className="privacy-line">
+        <span className="privacy-icon"><ShieldCheck size={20}/></span>
+        <div><strong>Private by design. No uploads.</strong><span>Files are processed on your computer or phone.</span></div>
+      </div>
       <div className="search" role="search">
         <Search size={21} strokeWidth={1.9}/>
         <input ref={search} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" spellCheck={false}
@@ -161,7 +164,7 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
         <button className="nav-item theme-nav" onClick={()=>setDark(!dark)} aria-label={themeLabel} title={themeLabel}>
           <ThemeIcon size={19}/><span>{dark?'Light':'Dark'} mode</span>
         </button>
-        <button className="nav-item collapse-button" onClick={()=>setCollapsed(!collapsed)} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'}>
+        <button className="nav-item collapse-button" onClick={()=>setCollapsed(!collapsed)} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} title={collapsed?'Expand sidebar':'Collapse sidebar'}>
           {collapsed?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}<span>{collapsed?'Expand':'Collapse sidebar'}</span>
         </button>
       </div>
@@ -223,7 +226,7 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
                 </article>)}
               </div>
             </section>}
-            <footer className="dashboard-footer"><ShieldCheck size={17}/>Your files stay on this device.</footer>
+            <footer className="dashboard-footer"><ShieldCheck size={19}/><div><strong>Your files are yours.</strong><span>All {tools.length} tools process files locally. No document uploads, accounts or servers needed for processing.</span></div></footer>
           </section>
         </main>
         <nav className="phone-dock" aria-label="Quick access">

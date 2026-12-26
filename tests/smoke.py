@@ -28,8 +28,12 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     assert page.locator('.tool-card').count()==17
     assert page.locator('.future-tool').count()==18
     assert page.locator('.future-status').filter(has_text='In progress').count()==18
-    page.get_by_role('button',name='Collapse sidebar').click()
-    assert page.locator('.app-shell').get_attribute('class').find('nav-collapsed')>=0
+    assert 'nav-collapsed' in page.locator('.app-shell').get_attribute('class')
+    assert page.get_by_text('Private by design. No uploads.', exact=True).is_visible()
+    page.set_viewport_size({'width':1440,'height':768})
+    row_three=page.locator('.tool-tile').nth(11).bounding_box()
+    assert row_three['y']+row_three['height']<=768, row_three
+    page.set_viewport_size({'width':1440,'height':960})
     captions=page.locator('.sidebar .nav-group .nav-item>span')
     assert captions.all_text_contents()==['All tools','Organize','Convert','Edit','Optimize','Read','Favorites','Recent','In progress']
     assert all(c.is_visible() for c in captions.all())
@@ -71,9 +75,14 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     phone.on('request',lambda r: artwork.append(r.url) if '/art/' in r.url else None)
     phone.goto(BASE,wait_until='networkidle')
     tiles=phone.locator('.tool-tile')
-    assert tiles.count()==17 and tiles.first.bounding_box()['y']<200
+    assert tiles.count()==17 and tiles.first.bounding_box()['y']<205
+    assert phone.get_by_text('Private by design. No uploads.',exact=True).is_visible()
     eighth=tiles.nth(7).bounding_box()
     assert eighth['y']+eighth['height']<=phone.locator('.phone-dock').bounding_box()['y']
+    phone.set_viewport_size({'width':320,'height':640})
+    sixth=tiles.nth(5).bounding_box()
+    assert sixth['y']+sixth['height']<=phone.locator('.phone-dock').bounding_box()['y'], sixth
+    phone.set_viewport_size({'width':390,'height':844})
     phone.get_by_role('button',name='List view').click()
     assert phone.locator('.list-view .tool-tile').count()==17
     phone.get_by_role('combobox',name='Filter tools').select_option(label='Convert')
@@ -84,7 +93,7 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     for width,height in [(390,844),(320,640),(680,850),(844,390)]:
         phone.set_viewport_size({'width':width,'height':height})
         assert phone.locator('.landscape').evaluate("el=>getComputedStyle(el).backgroundImage")=='none'
-        assert tiles.first.bounding_box()['y']<200
+        assert tiles.first.bounding_box()['y']<215
         assert phone.evaluate('document.documentElement.scrollWidth <= innerWidth')
     phone.get_by_role('button',name='Switch to light mode').click()
     phone.reload(wait_until='networkidle')
