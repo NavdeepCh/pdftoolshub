@@ -1,9 +1,9 @@
 import {PDFDocument, StandardFonts, degrees, rgb, type PDFPage} from 'pdf-lib';
 import {zipSync} from 'fflate';
 import {parsePages,type ToolId} from './tools';
-export type Options={pages:string;angle:number;quality:string;text:string;opacity:number;position:string;title:string;author:string;subject:string;keywords:string;margin:number;signature:string;scale:number};
+export type Options={pages:string;angle:number;compression:number;text:string;opacity:number;position:string;title:string;author:string;subject:string;keywords:string;margin:number;signature:string;scale:number;mode:string;password:string;find:string;regionX:number;regionY:number;regionW:number;regionH:number;formValues:Record<string,string>;flatten:boolean;certificate:File|null};
 export type Result={name:string;bytes:Uint8Array;mime:string;note?:string};
-export const defaultOptions:Options={pages:'',angle:90,quality:'balanced',text:'',opacity:0.25,position:'bottom-right',title:'',author:'',subject:'',keywords:'',margin:18,signature:'',scale:1.5};
+export const defaultOptions:Options={pages:'',angle:90,compression:0,text:'',opacity:0.25,position:'bottom-right',title:'',author:'',subject:'',keywords:'',margin:18,signature:'',scale:1.5,mode:'',password:'',find:'',regionX:10,regionY:10,regionW:80,regionH:10,formValues:{},flatten:false,certificate:null};
 const pdfType='application/pdf';
 const stem=(s:string)=>s.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_')||'document';
 const load=(f:File)=>f.arrayBuffer().then(b=>PDFDocument.load(b,{updateMetadata:false,throwOnInvalidObject:true}));
@@ -27,13 +27,30 @@ export async function inspect(file:File){const doc=await load(file);return {coun
 export async function runTool(id:ToolId,files:File[],o:Options,onProgress:(s:string)=>void=()=>{}):Promise<Result>{
  if(!files.length)throw Error('Choose a file first.');
  const name=stem(files[0].name);onProgress('Reading document…');
+ if(['pdfword','wordpdf','pdfexcel','excelpdf','pdfppt','pptpdf'].includes(id)){
+  const office=await import('./office');const actions={pdfword:office.pdfToWord,wordpdf:office.wordToPdf,pdfexcel:office.pdfToExcel,excelpdf:office.excelToPdf,pdfppt:office.pdfToPpt,pptpdf:office.pptToPdf};return actions[id as keyof typeof actions](files[0],onProgress);
+ }
+ if(id==='ocr')return (await import('./ocr')).recognizePdf(files[0],onProgress);
+ if(id==='protect'||id==='unlock'||id==='repair')return (await import('./security')).qpdf(files[0],id,o.password,onProgress);
+ if(id==='certsign')return (await import('./security')).certificateSign(files[0],o,onProgress);
+ if(id==='edittext'||id==='annotate'||id==='redact'||id==='compare'||id==='forms'||id==='extractimages'||id==='batch'){
+  const a=await import('./advanced');
+  if(id==='edittext')return a.editText(files[0],o,onProgress);
+  if(id==='annotate')return a.annotate(files[0],o);
+  if(id==='redact')return a.redact(files[0],o,onProgress);
+  if(id==='compare')return a.comparePdfs(files,onProgress);
+  if(id==='forms')return a.fillForms(files[0],o);
+  if(id==='extractimages')return a.extractImages(files[0],onProgress);
+  return a.batch(files,o,onProgress);
+ }
+
  if(id==='jpgpdf')return imageToPdf(files);
  if(id==='merge'){const out=await PDFDocument.create();for(const file of files){const doc=await load(file);onProgress('Combining '+file.name+'…');for(const page of await out.copyPages(doc,doc.getPageIndices()))out.addPage(page);}return save(out,'merged');}
- if(id==='pdfjpg'||id==='pdfpng'||id==='text'||(id==='compress'&&o.quality!=='lossless')){
+ if(id==='pdfjpg'||id==='pdfpng'||id==='text'||(id==='compress'&&o.compression>0)){
  const {openRender,renderPage,canvasBlob}=await import('./render'),doc=await openRender(files[0]);
  try{
- if(id==='text'){const texts:string[]=[];for(let i=1;i<=doc.numPages;i++){onProgress('Extracting page '+i+' of '+doc.numPages+'…');const p=await doc.getPage(i),t=await p.getTextContent();texts.push(t.items.map(item=>'str'in item?item.str+(item.hasEOL?'\n':' '):'').join('').trim());p.cleanup();}if(!texts.some(s=>s.trim()))throw Error('No selectable text found. Scanned documents require OCR, which is not included in Phase 1.');return {name:name+'.txt',bytes:new TextEncoder().encode(texts.join('\n\n\f\n\n')),mime:'text/plain;charset=utf-8',note:'Text follows the PDF reading order; complex layouts may need adjustment.'};}
- if(id==='compress'){const out=await PDFDocument.create(),scale=o.quality==='small'?0.85:1.35,q=o.quality==='small'?0.53:0.77;for(let i=1;i<=doc.numPages;i++){onProgress('Compressing page '+i+' of '+doc.numPages+'…');const {canvas,width,height}=await renderPage(doc,i,scale);const img=await out.embedJpg(new Uint8Array(await (await canvasBlob(canvas,'image/jpeg',q)).arrayBuffer()));out.addPage([width,height]).drawImage(img,{x:0,y:0,width,height});canvas.width=canvas.height=1;}
+ if(id==='text'){const texts:string[]=[];for(let i=1;i<=doc.numPages;i++){onProgress('Extracting page '+i+' of '+doc.numPages+'…');const p=await doc.getPage(i),t=await p.getTextContent();texts.push(t.items.map(item=>'str'in item?item.str+(item.hasEOL?'\n':' '):'').join('').trim());p.cleanup();}if(!texts.some(s=>s.trim()))throw Error('No selectable text found. Run OCR PDF first for scanned documents.');return {name:name+'.txt',bytes:new TextEncoder().encode(texts.join('\n\n\f\n\n')),mime:'text/plain;charset=utf-8',note:'Text follows the PDF reading order; complex layouts may need adjustment.'};}
+ if(id==='compress'){const out=await PDFDocument.create(),{compressPage}=await import('./compression');for(let i=1;i<=doc.numPages;i++){onProgress('Compressing page '+i+' of '+doc.numPages+'…');const {blob,width,height}=await compressPage(doc,i,o.compression);const img=await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));out.addPage([width,height]).drawImage(img,{x:0,y:0,width,height});}
  const result=await save(out,name+'-compressed','Image-based compression removes selectable text, links, forms and signatures.');if(result.bytes.length>=files[0].size)return {name:name+'.pdf',bytes:new Uint8Array(await files[0].arrayBuffer()),mime:pdfType,note:'Compression did not reduce this file. Original bytes returned unchanged.'};return result;}
  const outputs:Record<string,Uint8Array>={},ext=id==='pdfpng'?'png':'jpg',mime=id==='pdfpng'?'image/png':'image/jpeg';
  for(let i=1;i<=doc.numPages;i++){onProgress('Rendering page '+i+' of '+doc.numPages+'…');const {canvas}=await renderPage(doc,i,o.scale,3200);outputs[name+'-'+String(i).padStart(3,'0')+'.'+ext]=new Uint8Array(await (await canvasBlob(canvas,mime,0.92)).arrayBuffer());canvas.width=canvas.height=1;}

@@ -4,3 +4,11 @@ dist/
 *.local
 
 public/pdfjs/
+
+public/qpdf/
+public/ocr/
+
+__pycache__/
+
+desktop/site.zip
+desktop/tools.json

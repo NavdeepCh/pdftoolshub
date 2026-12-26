@@ -2,9 +2,11 @@ import {useEffect, useRef, useState} from 'react';
 import {
   FileStack, Search, Sun, Moon, ShieldCheck, Menu, PanelLeftClose, PanelLeftOpen,
   LayoutGrid, Layers, Repeat, PenLine, Minimize2, ScanEye, Star, History,
-  Construction, GitBranch, X, ChevronDown, Clock, List, type LucideIcon,
+  Construction, Shield, GitBranch, X, ChevronDown, Clock, List, type LucideIcon,
 } from 'lucide-react';
 import {tools, categories, type Tool, type ToolId} from './tools';
+import {pathFor,native} from './routes';
+import {MonitorDown,ArrowUpRight} from 'lucide-react';
 import {roadmap} from './roadmap';
 
 type Category = typeof categories[number];
@@ -21,11 +23,11 @@ type Props = {
   clearRecent: ()=>void;
 };
 const categoryIcons:Record<Category,LucideIcon> = {
-  'All tools':LayoutGrid, Organize:Layers, Convert:Repeat, Edit:PenLine, Optimize:Minimize2, Read:ScanEye
+  'All tools':LayoutGrid, Organize:Layers, Convert:Repeat, Edit:PenLine, Optimize:Minimize2, Read:ScanEye, Security:Shield
 };
 const labels:Record<View,string> = {
   'All tools':'Make PDFs work for you.', Organize:'Organize pages', Convert:'Convert files',
-  Edit:'Edit a PDF', Optimize:'Optimize a PDF', Read:'Read a PDF',
+  Edit:'Edit a PDF', Optimize:'Optimize a PDF', Read:'Read a PDF', Security:'Secure a PDF',
   Favorites:'Your favorites', Recent:'Recently used', 'In progress':'In progress'
 };
 
@@ -121,6 +123,7 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
   const scene = <header className="landscape">
     <div className="mobile-header"><Brand home={home}/>{themeButton}</div>
     <div className="landscape-content">
+      {!native&&<a className="desktop-banner" href="./desktop.html"><MonitorDown size={24}/><span><strong>Skip the website. Right-click your PDF.</strong><small>Merge or compress in File Explorer · Get the Windows app</small></span><ArrowUpRight size={18}/></a>}
       <h1>{inTools?<>Make PDFs work <span>for you.</span></>:labels[view]}</h1>
       <div className="privacy-line">
         <span className="privacy-icon"><ShieldCheck size={20}/></span>
@@ -156,8 +159,7 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
         <hr/>
         <p className="nav-label">Your library</p>
         <nav className="nav-group" aria-label="Personal tools">{navButton('Favorites',Star,favorites.length||undefined)}{navButton('Recent',History)}</nav>
-        <hr/>
-        <nav className="nav-group" aria-label="Roadmap">{navButton('In progress',Construction,roadmap.length)}</nav>
+        {roadmap.length>0&&<><hr/><nav className="nav-group" aria-label="Roadmap">{navButton('In progress',Construction,roadmap.length)}</nav></>}
       </div>
       <div className="sidebar-foot">
         <a className="nav-item github-link" href="https://github.com/NavdeepCh/pdftoolshub" target="_blank" rel="noreferrer" title="GitHub"><GitBranch size={19}/><span>GitHub</span></a>
@@ -199,10 +201,10 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
             <p role="status" className={term?'search-status':'sr-only'}>{visible.length} available{forthcoming.length>0?' · '+forthcoming.length+' in progress':''}</p>
             {!!visible.length&&<div className={'tool-grid'+(list?' list-view':'')}>
               {visible.map(t=><article className="tool-tile" key={t.id}>
-                <button className="tool-card" onClick={()=>select(t)}>
+                <a className="tool-card" href={pathFor(t)} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();select(t)}}}>
                   <span className={'tool-icon '+t.tone}><t.icon size={23} strokeWidth={1.85}/></span>
                   <span className="card-text"><strong>{t.name}</strong><span>{t.desc}</span></span>
-                </button>
+                </a>
                 <button className={'favorite-button '+(favorites.includes(t.id)?'starred':'')}
                   onClick={()=>toggleFavorite(t.id)} aria-label={(favorites.includes(t.id)?'Remove favorite ':'Add favorite ')+t.name}
                   aria-pressed={favorites.includes(t.id)} title={favorites.includes(t.id)?'Remove favorite':'Add favorite'}>
@@ -210,6 +212,7 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
                 </button>
               </article>)}
             </div>}
+            {!native&&<a className="mobile-desktop-link" href="./desktop.html"><MonitorDown size={20}/>Right-click PDFs on Windows · Get the app<ArrowUpRight size={16}/></a>}
             {!visible.length&&!forthcoming.length&&<div className="empty">
               <span className="empty-icon">{term?<Search size={25}/>:view==='Favorites'?<Star size={25}/>:<History size={25}/>}</span>
               <b>{term?'No matching tools':view==='Favorites'?'No favorites yet':'No recent tools yet'}</b>

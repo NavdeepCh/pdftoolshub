@@ -25,9 +25,9 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     page.on('request',lambda r: requests.append(r))
     page.goto(BASE)
     page.get_by_role('heading',name='Make PDFs work for you.').wait_for()
-    assert page.locator('.tool-card').count()==17
-    assert page.locator('.future-tool').count()==18
-    assert page.locator('.future-status').filter(has_text='In progress').count()==18
+    assert page.locator('.tool-card').count()==35
+    assert page.locator('.future-tool').count()==0
+    assert page.locator('.future-status').filter(has_text='In progress').count()==0
     assert 'nav-collapsed' in page.locator('.app-shell').get_attribute('class')
     assert page.get_by_text('Private by design. No uploads.', exact=True).is_visible()
     page.set_viewport_size({'width':1440,'height':768})
@@ -35,11 +35,11 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     assert row_three['y']+row_three['height']<=768, row_three
     page.set_viewport_size({'width':1440,'height':960})
     captions=page.locator('.sidebar .nav-group .nav-item>span')
-    assert captions.all_text_contents()==['All tools','Organize','Convert','Edit','Optimize','Read','Favorites','Recent','In progress']
+    assert captions.all_text_contents()==['All tools','Organize','Convert','Edit','Optimize','Read','Security','Favorites','Recent']
     assert all(c.is_visible() for c in captions.all())
     assert page.locator('.sidebar .nav-group .nav-item').first.evaluate("el=>getComputedStyle(el).flexDirection")=='column'
     page.locator('.nav-group').get_by_role('button',name='Convert',exact=True).click()
-    assert page.locator('.tool-card').count()==4
+    assert page.locator('.tool-card').count()==12
     page.locator('.nav-group').get_by_role('button',name='All tools',exact=True).click()
     page.get_by_role('button',name='Expand sidebar').click()
     assert page.locator('.sidebar .nav-group .nav-item').first.evaluate("el=>getComputedStyle(el).flexDirection")=='row'
@@ -51,11 +51,11 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     page.get_by_role('button',name='Remove favorite Merge PDF').click()
     assert page.locator('.tool-card').count()==0
     page.locator('.nav-group').get_by_role('button',name='All tools',exact=True).click()
-    page.get_by_role('button',name='In progress',exact=True).click()
-    assert page.locator('.tool-card').count()==0 and page.locator('.future-tool').count()==18
+    page.locator('.nav-group').get_by_role('button',name='Security',exact=True).click()
+    assert page.locator('.tool-card').count()==3 and page.locator('.future-tool').count()==0
     page.locator('.nav-group').get_by_role('button',name='All tools',exact=True).click()
     page.locator('.filters').get_by_role('button',name='Convert',exact=True).click()
-    assert page.locator('.tool-card').count()==4
+    assert page.locator('.tool-card').count()==12
     page.locator('.filters').get_by_role('button',name='All tools',exact=True).click()
     page.get_by_role('textbox',name='Find a tool').fill('merge')
     assert page.locator('.tool-card').count()==1
@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     phone.on('request',lambda r: artwork.append(r.url) if '/art/' in r.url else None)
     phone.goto(BASE,wait_until='networkidle')
     tiles=phone.locator('.tool-tile')
-    assert tiles.count()==17 and tiles.first.bounding_box()['y']<205
+    assert tiles.count()==35 and tiles.first.bounding_box()['y']<205
     assert phone.get_by_text('Private by design. No uploads.',exact=True).is_visible()
     eighth=tiles.nth(7).bounding_box()
     assert eighth['y']+eighth['height']<=phone.locator('.phone-dock').bounding_box()['y']
@@ -84,9 +84,9 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     assert sixth['y']+sixth['height']<=phone.locator('.phone-dock').bounding_box()['y'], sixth
     phone.set_viewport_size({'width':390,'height':844})
     phone.get_by_role('button',name='List view').click()
-    assert phone.locator('.list-view .tool-tile').count()==17
+    assert phone.locator('.list-view .tool-tile').count()==35
     phone.get_by_role('combobox',name='Filter tools').select_option(label='Convert')
-    assert tiles.count()==4
+    assert tiles.count()==12
     phone.get_by_role('button',name='Grid view').click()
     phone.get_by_role('button',name='Switch to dark mode').click()
     phone.get_by_role('button',name='Switch to light mode').wait_for()
