@@ -1,54 +1,238 @@
-import {useEffect,useRef,useState} from 'react';
-import {FileStack,Search,Sun,Moon,ArrowUpRight,ShieldCheck,Lock,Menu,PanelLeftClose,PanelLeftOpen,LayoutGrid,Layers,Repeat,PenLine,Minimize2,ScanEye,Star,History,Construction,GitBranch,X,ChevronRight,Clock,FileText} from 'lucide-react';
-import {tools,categories,type Tool,type ToolId} from './tools';
+import {useEffect, useRef, useState} from 'react';
+import {
+  FileStack, Search, Sun, Moon, ShieldCheck, Menu, PanelLeftClose, PanelLeftOpen,
+  LayoutGrid, Layers, Repeat, PenLine, Minimize2, ScanEye, Star, History,
+  Construction, GitBranch, X, ChevronDown, Clock, List, type LucideIcon,
+} from 'lucide-react';
+import {tools, categories, type Tool, type ToolId} from './tools';
 import {roadmap} from './roadmap';
 
-type View='All tools'|'Favorites'|'Recent'|'In progress'|typeof categories[number];
-type Props={active:Tool|null;select:(t:Tool|null)=>void;children:React.ReactNode;dark:boolean;setDark:(v:boolean)=>void;favorites:ToolId[];recent:ToolId[];toggleFavorite:(id:ToolId)=>void;clearRecent:()=>void;};
-const navItems=[{name:'All tools',icon:LayoutGrid},{name:'Organize',icon:Layers},{name:'Convert',icon:Repeat},{name:'Edit',icon:PenLine},{name:'Optimize',icon:Minimize2},{name:'Read',icon:ScanEye}] as const;
-export function readIds(key:string):ToolId[]{try{const raw:unknown=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))return [...new Set(raw.filter((v):v is ToolId=>typeof v==='string'&&tools.some(t=>t.id===v)))];}catch{}return []}
-export function useToolHistory(key:string){const [ids,setIds]=useState<ToolId[]>(()=>readIds(key));useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(ids))}catch{}},[key,ids]);return [ids,setIds] as const}
-export function Dashboard({active,select,children,dark,setDark,favorites,recent,toggleFavorite,clearRecent}:Props){
- const [view,setView]=useState<View>('All tools'),[query,setQuery]=useState(''),[homeCollapsed,setHomeCollapsed]=useState(()=>matchMedia('(max-width: 1180px)').matches),[editorCollapsed,setEditorCollapsed]=useState(true),[mobileOpen,setMobileOpen]=useState(false);
- const search=useRef<HTMLInputElement>(null),navToggle=useRef<HTMLButtonElement>(null),sidebar=useRef<HTMLElement>(null);
- const collapsed=active?editorCollapsed:homeCollapsed;
- const setCollapsed=active?setEditorCollapsed:setHomeCollapsed;
- useEffect(()=>{setMobileOpen(false)},[active?.id]);
- useEffect(()=>{const listener=(e:KeyboardEvent)=>{if(e.key==='/'&&!active&&!['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement).tagName)){e.preventDefault();search.current?.focus()}if(e.key==='Escape')setMobileOpen(false)};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener)},[active]);
- useEffect(()=>{if(mobileOpen){sidebar.current?.querySelector<HTMLButtonElement>('button')?.focus()}},[mobileOpen]);
- const closeMobile=()=>{setMobileOpen(false);navToggle.current?.focus()};
- const navigate=(v:View)=>{setView(v);setQuery('');select(null);setMobileOpen(false);window.scrollTo({top:0});};
- const open=(t:Tool)=>{select(t);setMobileOpen(false)};
- const navButton=(name:View,Icon:typeof LayoutGrid,count?:number)=><button key={name} className={'nav-item '+(!active&&view===name?'nav-active':'')} aria-current={!active&&view===name?'page':undefined} aria-label={name} title={name} onClick={()=>navigate(name)}><Icon size={19} strokeWidth={1.8}/><span>{name}</span>{count!==undefined&&<small>{count}</small>}</button>;
- const searchTerm=query.trim().toLowerCase(),matches=(t:{name:string;desc:string})=>!searchTerm||(t.name+' '+t.desc).toLowerCase().includes(searchTerm);
- const listed=view==='Favorites'?favorites.map(id=>tools.find(t=>t.id===id)!).filter(Boolean):view==='Recent'?recent.map(id=>tools.find(t=>t.id===id)!).filter(Boolean):view==='In progress'?[]:tools.filter(t=>view==='All tools'||t.category===view);
- const visible=listed.filter(matches),forthcoming=roadmap.filter(t=>matches(t)&&(view==='All tools'||view==='In progress'||view===t.category));
- const shortcuts=(ids:ToolId[],fallback:string)=>ids.length?ids.slice(0,5).map(id=>{const t=tools.find(t=>t.id===id)!;return <button key={id} className="shortcut" onClick={()=>open(t)}><span className={'mini-tool-icon '+t.tone}><t.icon size={16}/></span><span>{t.name}</span><ChevronRight size={14} className="shortcut-arrow"/></button>}):<p className="rail-empty">{fallback}</p>;
- return <div className={'app-shell '+(collapsed?'nav-collapsed':'')+(active?' editor-shell':'')}>
- <button ref={navToggle} className="mobile-nav-trigger icon-button" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(true)}><Menu size={21}/></button>
- {mobileOpen&&<button className="mobile-overlay" aria-label="Close navigation" onClick={closeMobile}/>}
- <aside ref={sidebar} className={'sidebar '+(mobileOpen?'mobile-open':'')} aria-label="Navigation">
-  <div className="sidebar-brand"><button className="brand-button" onClick={()=>navigate('All tools')} aria-label="PDFToolsHub home"><span className="logo-mark"><FileStack size={22} strokeWidth={2}/></span><strong className="brand-name">pdf<span>toolshub.</span></strong></button><button className="icon-button sidebar-close" aria-label="Close sidebar" onClick={closeMobile}><X size={19}/></button></div>
-  <div className="sidebar-body"><p className="nav-label">WORKSPACE</p><nav className="nav-group" aria-label="PDF utilities">{navItems.map(n=>navButton(n.name,n.icon,n.name==='All tools'?tools.length:undefined))}</nav><hr/>
-  <p className="nav-label">YOUR LIBRARY</p><nav className="nav-group" aria-label="Personal tools">{navButton('Favorites',Star,favorites.length||undefined)}{navButton('Recent',History)}</nav><hr/>
-  <p className="nav-label">WHAT'S NEXT</p><nav className="nav-group" aria-label="Roadmap">{navButton('In progress',Construction,roadmap.length)}</nav></div>
-  <div className="sidebar-foot"><div className="privacy-mini"><ShieldCheck size={19}/><div><b>Local workspace</b><small>Files stay on this device</small></div></div><a className="nav-item github-link" href="https://github.com/NavdeepCh/pdftoolshub" target="_blank" rel="noreferrer" title="GitHub"><GitBranch size={18}/><span>GitHub</span><ArrowUpRight size={13} className="external"/></a><button className="nav-item collapse-button" onClick={()=>setCollapsed(!collapsed)} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} title={collapsed?'Expand sidebar':'Collapse sidebar'}>{collapsed?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}<span>{collapsed?'Expand':'Collapse sidebar'}</span></button></div>
- </aside>
- <div className="app-content">
- <header className="dashboard-header">{!active&&<button className="mobile-brand" onClick={()=>navigate('All tools')} aria-label="PDFToolsHub home">pdf<span>toolshub.</span></button>}<div className="header-breadcrumb">{active?<><button className="breadcrumb-home" onClick={()=>navigate('All tools')}>Tools</button><ChevronRight size={15}/><span>{active.name}</span></>:<><span>Workspace</span><ChevronRight size={15}/><span>{view}</span></>}</div><div className="header-actions"><span className="local-label"><span className="status-dot"/>Local processing</span><button className="icon-button" aria-label={dark?'Switch to light mode':'Switch to dark mode'} onClick={()=>setDark(!dark)}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button></div></header>
- <main className={'main '+(active?'editor-main':'dashboard-main')}>
- {active?children:<div className="home-layout"><div className="home-tools">
-  {view==='All tools'&&!query&&<div className="welcome-panel"><div><span className="welcome-eyebrow">YOUR PDF WORKSPACE</span><h1>Make PDFs work <em>for you.</em></h1><p>Free, private PDF utilities, right in your browser.</p><div className="welcome-actions"><button className="primary" onClick={()=>open(tools[0])}>Merge PDFs <ArrowUpRight size={16}/></button><button className="quiet" onClick={()=>document.getElementById('toolbox')?.scrollIntoView({behavior:'smooth'})}>Explore tools</button></div></div><div className="welcome-art" aria-hidden="true"><div className="paper-stack back-paper"/><div className="paper-stack front-paper"><b>PDF</b><i/><i/><i/><i/></div><span className="art-check"><ShieldCheck size={25}/></span></div></div>}
-  <section id="toolbox" className="toolbox">
-  <div className="section-head"><div><h2>{view==='All tools'?'All PDF tools':view==='In progress'?'In progress':view==='Favorites'?'Your favorites':view==='Recent'?'Recently used':view+' tools'}</h2><p>{view==='In progress'?'Upcoming capabilities. These tools are not available yet.':view==='Favorites'?'Star your most-used utilities for quick access.':view==='Recent'?'Tools you have recently opened on this device.':'Choose a tool and get straight to work.'}</p></div><label className="search"><Search size={17}/><input ref={search} placeholder="Find a tool..." aria-label="Find a tool" value={query} onChange={e=>setQuery(e.target.value)}/>{query?<button className="plain" aria-label="Clear search" onClick={()=>setQuery('')}><X size={17}/></button>:<kbd>/</kbd>}</label></div>
-  {!['Favorites','Recent','In progress'].includes(view)&&<div className="filters" aria-label="Filter tools">{categories.map(c=><button key={c} className={'filter '+(view===c?'active':'')} aria-pressed={view===c} onClick={()=>setView(c)}>{c}</button>)}<span className="toolcount">{visible.length} available</span></div>}
-  {view==='Recent'&&recent.length>0&&<div className="list-toolbar"><button className="plain" onClick={clearRecent}>Clear recent tools</button></div>}
-  {visible.length>0&&<div className="tool-grid">{visible.map(t=><article className="tool-tile" key={t.id}><button className="tool-card" onClick={()=>open(t)}><span className={'tool-icon '+t.tone}><t.icon size={22} strokeWidth={1.8}/></span><span className="card-text"><strong>{t.name}</strong><span>{t.desc}</span></span></button><button className={'favorite-button '+(favorites.includes(t.id)?'starred':'')} onClick={()=>toggleFavorite(t.id)} aria-label={(favorites.includes(t.id)?'Remove favorite ':'Add favorite ')+t.name} aria-pressed={favorites.includes(t.id)} title={favorites.includes(t.id)?'Remove favorite':'Add favorite'}><Star size={17} fill={favorites.includes(t.id)?'currentColor':'none'}/></button></article>)}</div>}
-  {!visible.length&&view!=='In progress'&&(!forthcoming.length||view==='Favorites'||view==='Recent')&&<div className="empty"><span className="empty-icon">{view==='Favorites'?<Star size={25}/>:view==='Recent'?<History size={25}/>:<Search size={25}/>}</span><b>{query?'No matching tools':view==='Favorites'?'No favorites yet':view==='Recent'?'No recent tools yet':'No tools available'}</b><span>{query?'Try a different search.':view==='Favorites'?'Use the star beside any tool to add it here.':'Your tools will appear here as you use them.'}</span><button className="quiet" onClick={()=>navigate('All tools')}>Browse all tools <ArrowUpRight size={15}/></button></div>}
-  {forthcoming.length>0&&<section className="roadmap" aria-label="Upcoming tools">{view!=='In progress'&&<div className="section-head roadmap-head"><div><h2>In progress</h2><p>Future tools on our roadmap. Not available yet.</p></div><span className="roadmap-count">{forthcoming.length} planned</span></div>}<div className="tool-grid future-grid">{forthcoming.map(t=><article className="future-tool" key={t.id} aria-label={t.name+' — In progress, unavailable'}><span className={'tool-icon '+t.tone}><t.icon size={21} strokeWidth={1.75}/></span><span className="future-status"><Clock size={12}/> In progress</span><div className="card-text"><strong>{t.name}</strong><span>{t.desc}</span></div></article>)}</div></section>}
-  {view==='In progress'&&!forthcoming.length&&<div className="empty"><b>No upcoming tools match your search.</b><button className="quiet" onClick={()=>setQuery('')}>Clear search</button></div>}
-  </section>
- </div><aside className="dashboard-rail"><div className="rail-panel"><div className="rail-head"><Star size={17}/><h3>Favorites</h3><button className="plain" onClick={()=>navigate('Favorites')}>View all</button></div>{shortcuts(favorites,'Star a tool to keep it here.')}</div><div className="rail-panel"><div className="rail-head"><History size={17}/><h3>Recent tools</h3><button className="plain" onClick={()=>navigate('Recent')}>View all</button></div>{shortcuts(recent,'Recently opened tools appear here.')}</div><div className="rail-panel privacy-rail"><span className="privacy-mark"><Lock size={19}/></span><h3>Private by design</h3><p>Document processing happens in your browser. No uploads or accounts.</p><div><ShieldCheck size={15}/> 17 tools ready to use</div></div></aside></div>}
- <footer className="dashboard-footer"><div><FileText size={15}/><b>PDFToolsHub</b><span>Free PDF utilities for everyone.</span></div><span>Phase 1 · Browser edition</span></footer>
- </main></div></div>
+type Category = typeof categories[number];
+type View = Category | 'Favorites' | 'Recent' | 'In progress';
+type Props = {
+  active: Tool | null;
+  select: (t:Tool | null)=>void;
+  children: React.ReactNode;
+  dark: boolean;
+  setDark: (v:boolean)=>void;
+  favorites: ToolId[];
+  recent: ToolId[];
+  toggleFavorite: (id:ToolId)=>void;
+  clearRecent: ()=>void;
+};
+const categoryIcons:Record<Category,LucideIcon> = {
+  'All tools':LayoutGrid, Organize:Layers, Convert:Repeat, Edit:PenLine, Optimize:Minimize2, Read:ScanEye
+};
+const labels:Record<View,string> = {
+  'All tools':'Make PDFs work for you.', Organize:'Organize pages', Convert:'Convert files',
+  Edit:'Edit a PDF', Optimize:'Optimize a PDF', Read:'Read a PDF',
+  Favorites:'Your favorites', Recent:'Recently used', 'In progress':'In progress'
+};
+
+export function readIds(key:string):ToolId[]{
+  try {
+    const raw:unknown = JSON.parse(localStorage.getItem(key)||'[]');
+    if(Array.isArray(raw)) return [...new Set(raw.filter((v):v is ToolId =>
+      typeof v==='string' && tools.some(t=>t.id===v)))];
+  } catch {}
+  return [];
+}
+export function useToolHistory(key:string) {
+  const [ids,setIds] = useState<ToolId[]>(()=>readIds(key));
+  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(ids))}catch{}},[key,ids]);
+  return [ids,setIds] as const;
+}
+
+function Brand({home}:{home:()=>void}){
+  return <button className="brand-button" onClick={home} aria-label="PDFToolsHub home">
+    <span className="logo-mark"><FileStack size={22} strokeWidth={2.1}/></span>
+    <strong className="brand-name">pdf<span>toolshub.</span></strong>
+  </button>;
+}
+
+export function Dashboard({active, select, children, dark, setDark, favorites, recent, toggleFavorite, clearRecent}:Props){
+  const [view,setView] = useState<View>('All tools');
+  const [query,setQuery] = useState('');
+  const [homeCollapsed,setHomeCollapsed] = useState(()=>matchMedia('(max-width: 1180px)').matches);
+  const [editorCollapsed,setEditorCollapsed] = useState(true);
+  const [mobileOpen,setMobileOpen] = useState(false);
+  const [list,setList] = useState(()=>{try{return localStorage.getItem('pdfhub-layout')==='list'}catch{return false}});
+  const search = useRef<HTMLInputElement>(null);
+  const navToggle = useRef<HTMLButtonElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
+  const collapsed = active ? editorCollapsed : homeCollapsed;
+  const setCollapsed = active ? setEditorCollapsed : setHomeCollapsed;
+  const inTools = view!=='Recent' && view!=='Favorites' && view!=='In progress';
+  const themeLabel = dark?'Switch to light mode':'Switch to dark mode';
+  const ThemeIcon = dark ? Sun : Moon;
+  const themeButton = <button className="icon-button theme-button" aria-label={themeLabel} title={themeLabel} onClick={()=>setDark(!dark)}><ThemeIcon size={20}/></button>;
+  const closeMobile = ()=>{setMobileOpen(false);requestAnimationFrame(()=>navToggle.current?.focus())};
+  const navigate = (v:View)=>{
+    setView(v);
+    setQuery('');
+    if(active) select(null);
+    setMobileOpen(false);
+    window.scrollTo({top:0,behavior:'instant'});
+  };
+  const home = ()=>navigate('All tools');
+  const menuButton = <button ref={navToggle} className="mobile-nav-trigger" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="tool-menu" onClick={()=>setMobileOpen(true)}>
+    <Menu size={22}/><span>Menu</span>
+  </button>;
+  useEffect(()=>{try{localStorage.setItem('pdfhub-layout',list?'list':'grid')}catch{}},[list]);
+  useEffect(()=>{setMobileOpen(false)},[active?.id]);
+  useEffect(()=>{
+    const listener=(e:KeyboardEvent)=>{
+      if(e.key==='/'&&!active&&!mobileOpen&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&
+        !['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement).tagName)){
+        e.preventDefault();search.current?.focus();
+      }
+      if(e.key==='Escape'&&mobileOpen) closeMobile();
+    };
+    window.addEventListener('keydown',listener);
+    return()=>window.removeEventListener('keydown',listener);
+  },[active,mobileOpen]);
+  useEffect(()=>{
+    if(!mobileOpen)return;
+    const media=matchMedia('(max-width:680px)');
+    const onWidth=()=>{if(!media.matches)setMobileOpen(false)};
+    media.addEventListener('change',onWidth);
+    const prev=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    sidebar.current?.querySelector<HTMLButtonElement>('.sidebar-close')?.focus();
+    return()=>{document.body.style.overflow=prev;media.removeEventListener('change',onWidth)};
+  },[mobileOpen]);
+
+  const navButton = (name:View,Icon:LucideIcon,count?:number)=>{
+    const current = active ? active.category===name : view===name;
+    return <button key={name} className={'nav-item '+(current?'nav-active':'')}
+      aria-current={current?(active?'location':'page'):undefined} aria-label={name} title={name}
+      onClick={()=>navigate(name)}>
+      <Icon size={19} strokeWidth={1.9}/><span>{name}</span>{count!==undefined&&<small>{count}</small>}
+    </button>;
+  };
+  const byIds = (ids:ToolId[])=>ids.map(id=>tools.find(t=>t.id===id)!).filter(Boolean);
+  const listed = view==='Favorites'?byIds(favorites):view==='Recent'?byIds(recent):view==='In progress'?[]:
+    tools.filter(t=>view==='All tools'||t.category===view);
+  const term=query.trim().toLowerCase();
+  const matches=(t:{name:string;desc:string})=>!term||(t.name+' '+t.desc).toLowerCase().includes(term);
+  const visible=listed.filter(matches);
+  const forthcoming=roadmap.filter(t=>matches(t)&&(view==='All tools'||view==='In progress'||view===t.category));
+
+  const scene = <header className="landscape">
+    <div className="mobile-header"><Brand home={home}/>{themeButton}</div>
+    <div className="landscape-content">
+      <h1>{inTools?<>Make PDFs work <span>for you.</span></>:labels[view]}</h1>
+      <p className="privacy-line"><ShieldCheck size={18}/>{view==='In progress'?'Planned tools are unavailable for now.':tools.length+' free tools. Your files stay on this device.'}</p>
+      <div className="search" role="search">
+        <Search size={21} strokeWidth={1.9}/>
+        <input ref={search} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" spellCheck={false}
+          placeholder={view==='All tools'?'Find a tool…':'Search in '+view+'…'}
+          aria-label="Find a tool" value={query} onChange={e=>setQuery(e.target.value)}
+          onKeyDown={e=>{
+            if(e.key==='Escape'){if(query)setQuery('');else e.currentTarget.blur()}
+            if(e.key==='Enter'&&!e.nativeEvent.isComposing){
+              if(visible.length===1&&term)select(visible[0]);
+              else {e.currentTarget.blur();document.getElementById('toolbox')?.scrollIntoView({block:'start'})}
+            }
+          }}/>
+        {query?<button className="clear-search" aria-label="Clear search" onClick={()=>{setQuery('');search.current?.focus()}}><X size={18}/></button>:<kbd aria-hidden="true">/</kbd>}
+      </div>
+    </div>
+  </header>;
+
+  return <div className={'app-shell '+(collapsed?'nav-collapsed':'')+(active?' editor-shell':'')}>
+    {mobileOpen&&<button tabIndex={-1} className="mobile-overlay" aria-label="Close navigation" onClick={closeMobile}/>}
+    <aside id="tool-menu" ref={sidebar} className={'sidebar '+(mobileOpen?'mobile-open':'')} aria-label="Navigation">
+      <div className="sidebar-brand">
+        <Brand home={home}/>
+        <button className="icon-button sidebar-close" aria-label="Close sidebar" onClick={closeMobile}><X size={20}/></button>
+      </div>
+      <div className="sidebar-body">
+        <p className="nav-label">Workspace</p>
+        <nav className="nav-group" aria-label="PDF utilities">{categories.map(c=>navButton(c,categoryIcons[c],c==='All tools'?tools.length:undefined))}</nav>
+        <hr/>
+        <p className="nav-label">Your library</p>
+        <nav className="nav-group" aria-label="Personal tools">{navButton('Favorites',Star,favorites.length||undefined)}{navButton('Recent',History)}</nav>
+        <hr/>
+        <nav className="nav-group" aria-label="Roadmap">{navButton('In progress',Construction,roadmap.length)}</nav>
+      </div>
+      <div className="sidebar-foot">
+        <a className="nav-item github-link" href="https://github.com/NavdeepCh/pdftoolshub" target="_blank" rel="noreferrer" title="GitHub"><GitBranch size={19}/><span>GitHub</span></a>
+        <button className="nav-item theme-nav" onClick={()=>setDark(!dark)} aria-label={themeLabel} title={themeLabel}>
+          <ThemeIcon size={19}/><span>{dark?'Light':'Dark'} mode</span>
+        </button>
+        <button className="nav-item collapse-button" onClick={()=>setCollapsed(!collapsed)} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'}>
+          {collapsed?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}<span>{collapsed?'Expand':'Collapse sidebar'}</span>
+        </button>
+      </div>
+    </aside>
+    <div className="app-content" inert={mobileOpen}>
+      {active?<main className="main editor-main">
+        <div className="editor-mobile-head">{menuButton}<Brand home={home}/>{themeButton}</div>
+        {children}
+      </main>:<>
+        <main className="dashboard-main">
+          {scene}
+          <section id="toolbox" className="toolbox" aria-label="PDF tools">
+            <div className="tool-bar">
+              {inTools?<><div className="filters" role="group" aria-label="Filter tools">{categories.map(c=>
+                <button key={c} className={'filter '+(view===c?'active':'')} aria-pressed={view===c}
+                  onClick={()=>setView(c)}>{c}</button>)}
+              </div>
+              <div className="phone-filters">
+                <span>{view}</span><ChevronDown size={19}/>
+                <select aria-label="Filter tools" value={view} onChange={e=>setView(e.target.value as Category)}>
+                  {categories.map(c=><option key={c}>{c}</option>)}
+                </select>
+              </div></>:<h2>{view}</h2>}
+              <div className="bar-actions">
+                {view==='Recent'&&recent.length>0&&<button className="plain" onClick={clearRecent}>Clear recent tools</button>}
+                <div className="view-toggle" role="group" aria-label="Tool layout">
+                  <button aria-label="Grid view" title="Grid view" aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid size={18}/></button>
+                  <button aria-label="List view" title="List view" aria-pressed={list} onClick={()=>setList(true)}><List size={20}/></button>
+                </div>
+              </div>
+            </div>
+            <p role="status" className={term?'search-status':'sr-only'}>{visible.length} available{forthcoming.length>0?' · '+forthcoming.length+' in progress':''}</p>
+            {!!visible.length&&<div className={'tool-grid'+(list?' list-view':'')}>
+              {visible.map(t=><article className="tool-tile" key={t.id}>
+                <button className="tool-card" onClick={()=>select(t)}>
+                  <span className={'tool-icon '+t.tone}><t.icon size={23} strokeWidth={1.85}/></span>
+                  <span className="card-text"><strong>{t.name}</strong><span>{t.desc}</span></span>
+                </button>
+                <button className={'favorite-button '+(favorites.includes(t.id)?'starred':'')}
+                  onClick={()=>toggleFavorite(t.id)} aria-label={(favorites.includes(t.id)?'Remove favorite ':'Add favorite ')+t.name}
+                  aria-pressed={favorites.includes(t.id)} title={favorites.includes(t.id)?'Remove favorite':'Add favorite'}>
+                  <Star size={18} fill={favorites.includes(t.id)?'currentColor':'none'} strokeWidth={1.75}/>
+                </button>
+              </article>)}
+            </div>}
+            {!visible.length&&!forthcoming.length&&<div className="empty">
+              <span className="empty-icon">{term?<Search size={25}/>:view==='Favorites'?<Star size={25}/>:<History size={25}/>}</span>
+              <b>{term?'No matching tools':view==='Favorites'?'No favorites yet':'No recent tools yet'}</b>
+              <span>{term?'Try another name or clear the search.':view==='Favorites'?'Star a tool to keep it here.':'Tools you open will appear here.'}</span>
+              <button className="quiet" onClick={()=>term?setQuery(''):home()}>{term?'Reset search':'Browse all tools'}</button>
+            </div>}
+            {!!forthcoming.length&&<section className={'roadmap'+(view==='In progress'?' roadmap-only':'')} aria-label="Upcoming tools">
+              {view!=='In progress'&&<div className="section-head"><h2>In progress</h2><p>{forthcoming.length} planned</p></div>}
+              <div className={'tool-grid future-grid'+(list?' list-view':'')}>
+                {forthcoming.map(t=><article className="future-tool" key={t.id} aria-label={t.name+' — In progress, unavailable'}>
+                  <span className={'tool-icon '+t.tone}><t.icon size={22} strokeWidth={1.7}/></span>
+                  <span className="future-status"><Clock size={13}/>In progress</span>
+                  <div className="card-text"><strong>{t.name}</strong><span>{t.desc}</span></div>
+                </article>)}
+              </div>
+            </section>}
+            <footer className="dashboard-footer"><ShieldCheck size={17}/>Your files stay on this device.</footer>
+          </section>
+        </main>
+        <nav className="phone-dock" aria-label="Quick access">
+          <button aria-current={inTools?'page':undefined} onClick={home}><LayoutGrid size={21}/><span>Tools</span></button>
+          <button aria-current={view==='Favorites'?'page':undefined} onClick={()=>navigate('Favorites')}><Star size={22}/><span>Favorites</span></button>
+          <button aria-current={view==='Recent'?'page':undefined} onClick={()=>navigate('Recent')}><History size={22}/><span>Recent</span></button>
+          {menuButton}
+        </nav>
+      </>}
+    </div>
+  </div>;
 }

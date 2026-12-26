@@ -1,13 +1,13 @@
 import {Combine, Scissors, Minimize2, RotateCw, LayoutGrid, Layers, ImagePlus, Images, FileText, PenLine, Stamp, Info, ScanEye, Hash, Trash2, Crop} from 'lucide-react';
 export const tools = [
- {id:'merge',name:'Merge PDF',desc:'Combine several PDFs into one document.',category:'Organize',icon:Combine,tone:'rose',multiple:true},
- {id:'split',name:'Split PDF',desc:'Separate a PDF into individual pages.',category:'Organize',icon:Scissors,tone:'rose'},
+ {id:'merge',name:'Merge PDF',desc:'Combine PDFs into one file.',category:'Organize',icon:Combine,tone:'rose',multiple:true},
+ {id:'split',name:'Split PDF',desc:'Save each page as its own PDF.',category:'Organize',icon:Scissors,tone:'rose'},
  {id:'compress',name:'Compress PDF',desc:'Reduce file size with adjustable quality.',category:'Optimize',icon:Minimize2,tone:'amber'},
  {id:'rotate',name:'Rotate PDF',desc:'Turn pages to the correct orientation.',category:'Organize',icon:RotateCw,tone:'rose'},
- {id:'organize',name:'Organize pages',desc:'Reorder or keep exactly the pages you need.',category:'Organize',icon:LayoutGrid,tone:'rose'},
+ {id:'organize',name:'Organize pages',desc:'Reorder or remove pages.',category:'Organize',icon:LayoutGrid,tone:'rose'},
  {id:'extract',name:'Extract pages',desc:'Save selected pages as a new PDF.',category:'Organize',icon:Layers,tone:'rose'},
- {id:'delete',name:'Delete pages',desc:'Remove unwanted pages from a document.',category:'Organize',icon:Trash2,tone:'rose'},
- {id:'jpgpdf',name:'Images to PDF',desc:'Turn JPG, PNG and WebP images into a PDF.',category:'Convert',icon:ImagePlus,tone:'blue',multiple:true,image:true},
+ {id:'delete',name:'Delete pages',desc:'Remove unwanted pages.',category:'Organize',icon:Trash2,tone:'rose'},
+ {id:'jpgpdf',name:'Images to PDF',desc:'Convert JPG, PNG or WebP to PDF.',category:'Convert',icon:ImagePlus,tone:'blue',multiple:true,image:true},
  {id:'pdfjpg',name:'PDF to JPG',desc:'Export every page as a JPEG image.',category:'Convert',icon:Images,tone:'blue'},
  {id:'pdfpng',name:'PDF to PNG',desc:'Export crisp, lossless page images.',category:'Convert',icon:Images,tone:'blue'},
  {id:'text',name:'Extract text',desc:'Save selectable PDF text as a TXT file.',category:'Convert',icon:FileText,tone:'blue'},

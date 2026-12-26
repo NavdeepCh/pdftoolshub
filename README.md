@@ -17,6 +17,8 @@ The GitHub Actions Pages workflow builds and publishes `dist/` when main is upda
 
 ## Phase 1
 
+The Maple Sunset dashboard keeps the illustrated header on larger screens. On phones the header goes straight to search and the tools, with no banner image request in either theme. DM Sans and Fraunces are served locally with their SIL Open Font Licenses in `public/fonts/`.
+
 17 utilities: merge, split, compress, rotate, organize, extract and delete pages, images to PDF (JPEG/PNG/WebP), PDF to JPG/PNG, text extraction, typed/drawn signature, watermark, page numbers, crop, metadata, and PDF viewer. Search, filters, responsive layout, keyboard navigation and light/dark themes are included. The dashboard has collapsible navigation with labeled category icons, favorites and recently opened tools. The three-panel editor includes a file list, paged thumbnails, zoomable preview, source/output preview for PDF results, and tool-specific controls. The 18 upcoming tools are shown as clearly unavailable “In progress” roadmap cards. Multiple outputs are bundled in ZIP files.
 
 - Lossless optimization may not reduce file size. Image-based compression removes searchable text, links, forms and cryptographic signatures. The original is returned if compression would increase size.
@@ -24,7 +26,7 @@ The GitHub Actions Pages workflow builds and publishes `dist/` when main is upda
 - Selectable text extraction is not OCR. Protected PDFs require an unlocked copy. Built-in overlay fonts support Latin and common Windows-1252 characters.
 - Copying pages may discard document-level elements (e.g., bookmarks, forms, attachments, accessibility structure). Complex documents should be reviewed.
 - Input limit: 200 MB / 60 files. Practical limits also depend on browser memory. Rendering output is capped for stability.
-- No accounts or subscriptions. The selected theme, favorite tool IDs and recently opened tool IDs are stored in localStorage. File names and document contents are not stored there. Document bytes are not sent to a backend.
+- No accounts or subscriptions. The selected theme, grid or list preference, favorite tool IDs and recently opened tool IDs are stored in localStorage. File names and document contents are not stored there. Document bytes are not sent to a backend.
 - Built with React, TypeScript, Vite, pdf-lib, PDF.js, fflate and Lucide. Phase 1 uses established open-source browser libraries; a custom document engine is a future phase.
 
 ## Testing

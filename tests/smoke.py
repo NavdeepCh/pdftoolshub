@@ -56,10 +56,41 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     page.get_by_role('textbox',name='Find a tool').fill('merge')
     assert page.locator('.tool-card').count()==1
     page.get_by_role('button',name='Clear search').click()
-    page.get_by_role('button',name='Switch to dark mode').click()
+    page.wait_for_load_state('networkidle')
+    assert any(r.url.endswith('/art/folded-sky.webp') and r.response().ok for r in requests)
+    with page.expect_response('**/art/folded-sky-dusk.webp') as dusk:
+        page.get_by_role('button',name='Switch to dark mode').click()
+    assert dusk.value.ok
     assert page.locator('html').get_attribute('data-theme')=='dark'
     page.get_by_role('button',name='Switch to light mode').click()
     if os.getenv('PDFTOOLS_SCREENSHOT'):page.screenshot(path=os.environ['PDFTOOLS_SCREENSHOT'],full_page=True)
+    # Use a fresh cache to detect even hidden banner downloads on mobile.
+    phone=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+    phone.on('pageerror',lambda e: errors.append(str(e)))
+    artwork=[]
+    phone.on('request',lambda r: artwork.append(r.url) if '/art/' in r.url else None)
+    phone.goto(BASE,wait_until='networkidle')
+    tiles=phone.locator('.tool-tile')
+    assert tiles.count()==17 and tiles.first.bounding_box()['y']<200
+    eighth=tiles.nth(7).bounding_box()
+    assert eighth['y']+eighth['height']<=phone.locator('.phone-dock').bounding_box()['y']
+    phone.get_by_role('button',name='List view').click()
+    assert phone.locator('.list-view .tool-tile').count()==17
+    phone.get_by_role('combobox',name='Filter tools').select_option(label='Convert')
+    assert tiles.count()==4
+    phone.get_by_role('button',name='Grid view').click()
+    phone.get_by_role('button',name='Switch to dark mode').click()
+    phone.get_by_role('button',name='Switch to light mode').wait_for()
+    for width,height in [(390,844),(320,640),(680,850),(844,390)]:
+        phone.set_viewport_size({'width':width,'height':height})
+        assert phone.locator('.landscape').evaluate("el=>getComputedStyle(el).backgroundImage")=='none'
+        assert tiles.first.bounding_box()['y']<200
+        assert phone.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    phone.get_by_role('button',name='Switch to light mode').click()
+    phone.reload(wait_until='networkidle')
+    assert not artwork,artwork
+    phone.close()
+    print('PASS compact phone layout, grid/list, filters, no mobile artwork, desktop day/dusk',flush=True)
     def setup(tool,paths):
         page.goto(BASE+'#'+tool);page.locator('.workspace').wait_for()
         page.locator('input[type=file]').set_input_files([str(f) for f in paths])
