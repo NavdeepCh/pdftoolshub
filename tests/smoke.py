@@ -26,9 +26,23 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     page.goto(BASE)
     page.get_by_role('heading',name='Make PDFs work for you.').wait_for()
     assert page.locator('.tool-card').count()==17
-    page.get_by_role('button',name='Convert',exact=True).click()
+    assert page.locator('.future-tool').count()==18
+    assert page.locator('.future-status').filter(has_text='In progress').count()==18
+    page.get_by_role('button',name='Collapse sidebar').click()
+    assert page.locator('.app-shell').get_attribute('class').find('nav-collapsed')>=0
+    page.get_by_role('button',name='Expand sidebar').click()
+    page.get_by_role('button',name='Add favorite Merge PDF').click()
+    page.get_by_role('button',name='Favorites',exact=True).click()
+    assert page.locator('.tool-card').count()==1
+    page.get_by_role('button',name='Remove favorite Merge PDF').click()
+    assert page.locator('.tool-card').count()==0
+    page.locator('.nav-group').get_by_role('button',name='All tools',exact=True).click()
+    page.get_by_role('button',name='In progress',exact=True).click()
+    assert page.locator('.tool-card').count()==0 and page.locator('.future-tool').count()==18
+    page.locator('.nav-group').get_by_role('button',name='All tools',exact=True).click()
+    page.locator('.filters').get_by_role('button',name='Convert',exact=True).click()
     assert page.locator('.tool-card').count()==4
-    page.get_by_role('button',name='All tools',exact=True).click()
+    page.locator('.filters').get_by_role('button',name='All tools',exact=True).click()
     page.get_by_role('textbox',name='Find a tool').fill('merge')
     assert page.locator('.tool-card').count()==1
     page.get_by_role('button',name='Clear search').click()
@@ -39,7 +53,9 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     def setup(tool,paths):
         page.goto(BASE+'#'+tool);page.locator('.workspace').wait_for()
         page.locator('input[type=file]').set_input_files([str(f) for f in paths])
-        if tool!='jpgpdf':page.locator('.pager').wait_for(timeout=30000)
+        if tool!='jpgpdf':
+            page.locator('.pager').first.wait_for(timeout=30000)
+            page.get_by_role('img',name='Preview of page 1').wait_for(timeout=30000)
     def run(tool,paths=[a],settings=None):
         setup(tool,paths)
         for name,value in (settings or {}).items():
@@ -53,6 +69,14 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
         download=download.value;path=d/(tool+'-'+download.suggested_filename);download.save_as(path)
         print('PASS',tool,path.stat().st_size,flush=True);return path
     assert len(reader(run('merge',[a,b])).pages)==4
+    page.get_by_role('button',name='Preview output',exact=True).click()
+    page.get_by_role('heading',name='Output preview').wait_for()
+    page.get_by_role('img',name='Preview of page 1').wait_for()
+    page.get_by_role('button',name='Go to page 4',exact=True).click()
+    page.get_by_role('img',name='Preview of page 4').wait_for()
+    page.get_by_role('button',name='View source',exact=True).click()
+    page.get_by_role('heading',name='Document preview').wait_for()
+    print('PASS actual output preview and thumbnail navigation',flush=True)
     with zipfile.ZipFile(run('split')) as z:
         assert len(z.namelist())==3
         assert all(len(PdfReader(io.BytesIO(z.read(n))).pages)==1 for n in z.namelist())
@@ -74,10 +98,22 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     assert '1' in reader(run('numbers')).pages[0].extract_text()
     assert float(reader(run('crop')).pages[0].cropbox.left)==18
     assert reader(run('metadata',settings={'Title':'Updated title'})).metadata.title=='Updated title'
-    setup('preview',[a]);page.locator('.canvas-slot canvas').wait_for();page.get_by_role('button',name='Next page').click();page.get_by_role('img',name='Preview of page 2').wait_for();print('PASS preview',flush=True)
+    setup('preview',[a]);page.locator('.canvas-slot canvas').wait_for();page.get_by_role('button',name='Go to page 3',exact=True).click();page.get_by_role('img',name='Preview of page 3').wait_for()
+    page.get_by_role('button',name='Previous page',exact=True).click();page.get_by_role('img',name='Preview of page 2').wait_for()
+    page.get_by_role('button',name='Zoom in',exact=True).click();assert page.get_by_text('125%',exact=True).is_visible()
+    page.get_by_role('button',name='Reset zoom',exact=True).click();assert page.get_by_text('100%',exact=True).is_visible()
+    if os.getenv('PDFTOOLS_EDITOR_SCREENSHOT'):page.screenshot(path=os.environ['PDFTOOLS_EDITOR_SCREENSHOT'],full_page=True)
+    print('PASS preview',flush=True)
     page.goto(BASE+'#home');page.set_viewport_size({'width':390,'height':844});page.locator('.tool-card').first.wait_for()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.get_by_role('button',name='Open navigation').click()
+    assert page.locator('.sidebar.mobile-open').is_visible()
+    page.get_by_role('button',name='Close sidebar').click()
+    assert page.locator('.sidebar.mobile-open').count()==0
     if os.getenv('PDFTOOLS_MOBILE_SCREENSHOT'):page.screenshot(path=os.environ['PDFTOOLS_MOBILE_SCREENSHOT'],full_page=True)
+    setup('sign',[a])
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    if os.getenv('PDFTOOLS_MOBILE_EDITOR_SCREENSHOT'):page.screenshot(path=os.environ['PDFTOOLS_MOBILE_EDITOR_SCREENSHOT'],full_page=True)
     assert not errors,errors
     assert not any(r.method not in ['GET','HEAD'] for r in requests)
     print('PASS responsive layout, filters, search, themes and no upload requests')
