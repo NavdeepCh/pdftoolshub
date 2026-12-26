@@ -30,18 +30,17 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     assert page.locator('.future-status').filter(has_text='In progress').count()==18
     page.get_by_role('button',name='Collapse sidebar').click()
     assert page.locator('.app-shell').get_attribute('class').find('nav-collapsed')>=0
-    page.get_by_role('button',name='Expand sidebar').click()
-    links=page.locator('.nav-tool-link')
-    assert links.count()==17
-    tool_names=links.all_text_contents()
-    for name in tool_names:
-        page.locator('.nav-tool-links').get_by_role('button',name=name,exact=True).click()
-        page.get_by_role('heading',name=name,exact=True).wait_for()
-        if page.locator('.app-shell').get_attribute('class').find('nav-collapsed')>=0:
-            page.get_by_role('button',name='Expand sidebar').click()
-        assert page.locator('.nav-tool-link[aria-current=page]').inner_text()==name
+    captions=page.locator('.sidebar .nav-group .nav-item>span')
+    assert captions.all_text_contents()==['All tools','Organize','Convert','Edit','Optimize','Read','Favorites','Recent','In progress']
+    assert all(c.is_visible() for c in captions.all())
+    assert page.locator('.sidebar .nav-group .nav-item').first.evaluate("el=>getComputedStyle(el).flexDirection")=='column'
+    page.locator('.nav-group').get_by_role('button',name='Convert',exact=True).click()
+    assert page.locator('.tool-card').count()==4
     page.locator('.nav-group').get_by_role('button',name='All tools',exact=True).click()
-    print('PASS 17 direct sidebar tool links',flush=True)
+    page.get_by_role('button',name='Expand sidebar').click()
+    assert page.locator('.sidebar .nav-group .nav-item').first.evaluate("el=>getComputedStyle(el).flexDirection")=='row'
+    assert page.locator('.sidebar .nav-tool-link').count()==0
+    print('PASS labeled collapsed category navigation',flush=True)
     page.get_by_role('button',name='Add favorite Merge PDF').click()
     page.get_by_role('button',name='Favorites',exact=True).click()
     assert page.locator('.tool-card').count()==1
@@ -119,7 +118,7 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.get_by_role('button',name='Open navigation').click()
     assert page.locator('.sidebar.mobile-open').is_visible()
-    assert page.locator('.nav-tool-link').first.is_visible()
+    assert page.locator('.sidebar .nav-group .nav-item>span').first.is_visible()
     page.get_by_role('button',name='Close sidebar').click()
     assert page.locator('.sidebar.mobile-open').count()==0
     if os.getenv('PDFTOOLS_MOBILE_SCREENSHOT'):page.screenshot(path=os.environ['PDFTOOLS_MOBILE_SCREENSHOT'],full_page=True)
