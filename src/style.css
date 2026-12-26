@@ -17,3 +17,7 @@
 
 .mobile-brand{display:none}
 @media(max-width:680px){.mobile-brand{display:block;font-size:20px;font-weight:800;letter-spacing:-1.1px;padding:0;white-space:nowrap}.mobile-brand span{color:var(--accent)}.mobile-brand+.header-breadcrumb{display:none}}
+
+/* Compact, direct tool navigation beneath each category. */
+.nav-category{min-width:0}.nav-tool-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 4px;padding:0 3px 5px 11px}.nav-tool-link{min-width:0;min-height:28px;padding:5px 3px;text-align:left;font-size:11px;font-weight:600;line-height:1.3;color:var(--muted);border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nav-tool-link:hover{color:var(--text);background:var(--soft)}.nav-tool-link.nav-tool-active{background:var(--accent-soft);color:var(--accent);font-weight:750}.nav-collapsed .nav-tool-links{display:none}
+@media(max-width:680px){.nav-collapsed .nav-tool-links,.nav-tool-links{display:grid;gap:4px;padding-left:11px}.nav-tool-link{min-height:34px;font-size:12px;padding:7px 4px}}
