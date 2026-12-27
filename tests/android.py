@@ -26,7 +26,7 @@ with zipfile.ZipFile('android/build/PDFToolsHub-Android.apk') as apk,sync_playwr
         else:
             r.fulfill(content_type=mimetypes.guess_type(u.path)[0] or 'application/octet-stream',body=apk.read('assets/site'+u.path))
     p.route('**/*',route)
-    p.add_init_script("""window.parts=[];window.HubAndroid={
+    p.add_init_script("""delete Promise.withResolvers;window.parts=[];window.HubAndroid={
     choose(name,mime){window.savedName=name;window.onHubSave(!window.cancelSave)},
     write(chunk,last){window.parts.push(chunk);return true}
     }""")

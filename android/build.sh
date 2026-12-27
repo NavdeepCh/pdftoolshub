@@ -10,7 +10,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp"/{classes,dex,assets/site}
 node scripts/prepare-assets.mjs
 node_modules/.bin/tsc --noEmit
-node_modules/.bin/vite build --outDir "$tmp/assets/site" --emptyOutDir
+node_modules/.bin/vite build --config android/vite.config.mjs --outDir "$tmp/assets/site" --emptyOutDir
 "$BT/aapt2" compile --dir android/res -o "$tmp/res.zip"
 "$BT/aapt2" link -I "$API" --manifest android/AndroidManifest.xml -A "$tmp/assets" "$tmp/res.zip" -o "$tmp/unsigned.apk"
 if [[ -n "${ECJ:-}" ]]; then
