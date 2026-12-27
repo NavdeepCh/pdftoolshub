@@ -68,6 +68,20 @@
   .mint dialog section>button,.mint dialog a{display:flex;align-items:center;justify-content:start;width:100%;gap:14px;min-height:52px;font-weight:bold;color:var(--text)}
   .mint dialog svg{width:21px;color:var(--accent)}
   .mint dialog p{line-height:1.5;font-size:15px;color:var(--muted);margin-top:10px}
+  .android-promo{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:10px;border-radius:16px;padding:13px;background:var(--soft)}
+  .android-promo strong,.android-promo a{display:flex;align-items:center;gap:5px;font-size:16px;letter-spacing:-.035em}
+  .android-promo strong svg,.android-promo small{color:var(--accent)}
+  .android-promo small{font-size:11px;background:var(--bg);padding:2px 6px;border-radius:6px;letter-spacing:0}
+  .android-promo p{margin:5px 0 0;font-size:13px;line-height:1.35;text-wrap:pretty}
+  .android-promo>div:last-child{text-align:center;flex:none}
+  .android-promo a{background:var(--accent);color:var(--on-press);justify-content:center;font-weight:700;border-radius:12px;padding:0 11px;font-size:14px;min-height:44px;transition:transform .16s}
+  .android-promo a:active{transform:scale(.96)}
+  .android-promo span{display:block;margin-top:5px;font-size:12px}
+  @media(max-width:365px){
+    .android-promo{flex-direction:column;align-items:stretch}
+    .android-promo>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:4px}
+    .android-promo span{margin:0;font-size:11px}
+  }
   .mint .windows-promo{display:flex;grid-column:1/-1;align-items:center;position:relative;gap:8px;height:58px;border-radius:16px;background:var(--soft);padding:0 46px 0 2px}
   .mint .windows-promo .wp-visual{position:static;width:clamp(74px,24vw,100px);flex:none}
   .mint .wp-film,.mint .wp-offer{display:none}

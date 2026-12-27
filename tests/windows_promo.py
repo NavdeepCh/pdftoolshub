@@ -51,6 +51,7 @@ with sync_playwright() as p:
             assert cta.is_visible(),width
             assert page.locator('.landscape h1').bounding_box()['x']+page.locator('.landscape h1').bounding_box()['width']<=promo.bounding_box()['x']+1
         elif width==390:
+            promo.scroll_into_view_if_needed()
             expect(promo.locator('.maple-scene')).to_be_visible()
             expect(promo.locator('.wp-film')).to_be_hidden()
             expect(promo).to_have_attribute("data-running","true")
@@ -73,6 +74,7 @@ with sync_playwright() as p:
             assert page.locator('.landscape').count()==0
             assert page.locator('.m-tile').first.is_visible()
             expect(promo).to_have_attribute('data-running','true')
+    page.evaluate('window.scrollTo(0,0)')
     page.set_viewport_size({'width':1440,'height':900})
     page.locator('.wp-film').wait_for()
     page.emulate_media(reduced_motion='reduce')

@@ -1,9 +1,24 @@
 import {Fragment,useEffect,useRef,useState} from 'react';
-import {FileStack,Menu,Star,History,LayoutGrid,Shapes,Search,ShieldCheck,X,List,Moon,Sun,GitBranch,Check} from 'lucide-react';
+import {FileStack,Download,Smartphone,Menu,Star,History,LayoutGrid,Shapes,Search,ShieldCheck,X,List,Moon,Sun,GitBranch,Check} from 'lucide-react';
 import {categories,tools,type Tool,type ToolId} from './tools';
 import {native,pathFor} from './routes';
 import {WindowsPromo} from './WindowsPromo';
 import type {Props,View} from './Dashboard';
+
+const apk='./downloads/PDFToolsHub-Android.apk';
+
+function AndroidPromo(){
+  return <section className="android-promo" aria-label="PDFToolsHub for Android">
+    <div>
+      <strong><Smartphone size={18}/>Android app <small>Beta</small></strong>
+      <p>Share PDFs from your phone to merge or compress them offline.</p>
+    </div>
+    <div>
+      <a href={apk} download aria-label="Download Android APK"><Download size={17}/>Download APK</a>
+      <span>Android 8+ · 11.8 MB</span>
+    </div>
+  </section>;
+}
 
 export const mintMedia=matchMedia('(max-width:680px), (pointer:coarse) and (max-width:1024px)');
 export function useMint(){
@@ -105,7 +120,9 @@ export function MintHome({view,query,setQuery,navigate,list,setList,setView,sele
           }}>
           <t.icon size={29} strokeWidth={1.9}/><strong>{t.name}</strong>
         </a>
-        {i===8&&!native&&!ids&&view==='All tools'&&!query.trim()&&<WindowsPromo compact/>}
+        {!native&&!ids&&view==='All tools'&&!query.trim()&&(
+          i===8?<AndroidPromo/>:i===17?<WindowsPromo compact/>:null
+        )}
       </Fragment>)}
     </div>
     {!results.length&&<section className="m-empty">
@@ -125,6 +142,7 @@ export function MintHome({view,query,setQuery,navigate,list,setList,setView,sele
         <button onClick={()=>setDark(!dark)}><Theme/>{dark?'Light':'Dark'} mode</button>
         <button onClick={()=>{setList(!list);close()}}><Layout/>{list?'Grid':'List'} view</button>
         <button onClick={()=>setSheet('Privacy')}><ShieldCheck/>File privacy</button>
+        {!native&&<a href={apk} download><Download/>Download Android APK · Beta</a>}
         {!native&&<a href="./desktop.html"><FileStack/>Get the Windows App ↗</a>}
         <a href="https://github.com/NavdeepCh/pdftoolshub" rel="noreferrer" target="_blank"><GitBranch/>GitHub ↗</a>
         <p>Hold any tool or use the star in its workspace to change favorites.</p>
