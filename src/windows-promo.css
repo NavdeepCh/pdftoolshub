@@ -185,12 +185,6 @@
 .windows-promo[data-running=false] .wp-download::after{animation-play-state:paused}
 .windows-promo[data-reduced=true] .wp-download::after,.windows-promo[data-reduced=true] .wp-celebrate{display:none}
 
-/* A short greeting finishes on a still pose, even if the demo stays closed. */
-.wp-teaser .wp-character *,.wp-teaser .wp-character{animation:none}
-.wp-teaser .wp-face-smile,.wp-teaser .wp-wave-arm{opacity:1}
-@media(prefers-reduced-motion:no-preference){
-  .wp-teaser[aria-expanded=false] .wp-wave-arm{transform-box:fill-box;transform-origin:12% 74%;animation:wp-hover-wave 1.1s ease-in-out 2}
-}
 @media(max-width:680px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
   .landscape-with-promo .landscape-content h1{width:1px}
 }
