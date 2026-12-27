@@ -5,14 +5,14 @@
   .landscape-with-promo h1{grid-column:1;grid-row:1;max-width:none;align-self:end;font-size:clamp(2.25rem,3.7cqw,3.75rem)}
   .landscape-with-promo .privacy-line{grid-column:1;grid-row:2;max-width:none;align-self:center;margin-top:10px}
   .landscape-with-promo .search{grid-column:1;grid-row:3;width:100%;max-width:510px;align-self:start}
-  .windows-promo{display:flex;grid-column:2;grid-row:1 / 4;flex-direction:column;justify-content:center;align-self:stretch;min-width:0;isolation:isolate;contain:layout style;max-width:650px;justify-self:end;width:100%}
+  .windows-promo{display:flex;grid-column:2;grid-row:1 / 4;flex-direction:column;justify-content:center;align-self:stretch;min-width:0;isolation:isolate;contain:layout style;max-width:565px;justify-self:end;width:100%}
   .wp-visual{position:relative;min-width:0;max-width:560px;width:100%;margin:0 auto}
-  .wp-film{display:block;width:100%;height:auto;overflow:hidden;max-height:220px}
-  .wp-offer{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;border-top:1px solid #b7734538;padding:11px 0 2px;background:linear-gradient(90deg,transparent,#fff0d54f 35%,#fff0d54f 75%,transparent)}
+  .wp-film{display:block;width:100%;height:auto;overflow:hidden;max-height:230px}
+  .wp-offer{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;padding:7px 0 2px;background:linear-gradient(90deg,transparent,#fff0d54f 35%,#fff0d54f 75%,transparent)}
   .wp-copy{min-width:0;color:var(--ink)}
   .wp-copy h2{font:400 clamp(1.25rem,2.25cqw,2rem)/1.02 Fraunces,Georgia,serif;letter-spacing:-.04em;white-space:nowrap}
-  .wp-copy p{font-size:clamp(.75rem,1.12cqw,.875rem);line-height:1.35;margin-top:4px;color:var(--sky-muted);max-width:255px}
-  .wp-download{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:10px;background:#af3d16;color:#fffaf0;border:1px solid #9d3615;font-size:.875rem;font-weight:700;white-space:nowrap;min-height:44px;box-shadow:0 4px 10px #78300f25;transition:background-color .18s,transform .18s}
+  .wp-copy p{font-size:clamp(.75rem,1.12cqw,.875rem);line-height:1.35;margin-top:4px;color:var(--sky-muted);max-width:235px}
+  .wp-download{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:10px;position:relative;overflow:hidden;background:linear-gradient(#d85018,#a9330b);color:#fffaf0;border:1px solid #9d3615;font-size:.875rem;font-weight:700;white-space:nowrap;min-height:44px;box-shadow:inset 0 1px #ffffff50,0 2px 2px #6b210c33,0 7px 15px #78300f28;transition:background-color .18s,transform .18s}
   .wp-download:hover{background:#8f3012;transform:translateY(-1px)}
   .wp-download:focus-visible,.wp-motion-control:focus-visible{outline-color:#9e3514;outline-offset:3px}
   .wp-motion-control{display:grid;place-items:center;width:30px;height:30px;position:absolute;top:0;right:0;border:1px solid #c99b6f;background:#fff8e9;color:#79452c;border-radius:50%;box-shadow:0 2px 6px #76401b13}
@@ -48,9 +48,9 @@
     .wp-offer{padding-top:8px}
   }
 }
-/* A single 15s timeline; only transform/opacity are animated. Hidden / paused
+/* A shared 15s timeline. Hidden / paused
    states stop every animation, including the leaves and loading indicator. */
-.wp-film [class]{transform-box:fill-box;transform-origin:center}
+:where(.wp-film) [class]{transform-box:fill-box;transform-origin:center}
 .wp-phase{pointer-events:none}
 .wp-phase,.wp-rest-arm,.wp-point-arm,.wp-think-arm,.wp-wave-arm,.wp-hover-arm,.wp-thumb-arm,.wp-face-smile,.wp-face-worry,.wp-face-wow{opacity:0}
 .wp-intro{animation:wp-intro 15s linear infinite}
@@ -58,23 +58,23 @@
 .wp-solution{animation:wp-solution 15s linear infinite}
 .wp-demo{animation:wp-demo 15s linear infinite}
 .wp-complete{animation:wp-complete 15s linear infinite}
-@keyframes wp-intro{0%,100%{opacity:0;transform:translateY(3px)}3%,17%{opacity:1;transform:none}20%,99%{opacity:0;transform:translateY(-3px)}}
+@keyframes wp-intro{0%,17%,100%{opacity:1;transform:none}20%,97%{opacity:0;transform:translateY(-4px)}}
 @keyframes wp-problem{0%,17%{opacity:0;transform:translateY(3px)}20%,37%{opacity:1;transform:none}40%,100%{opacity:0;transform:translateY(-4px)}}
 @keyframes wp-solution{0%,37%{opacity:0;transform:scale(.96)}40%,51%{opacity:1;transform:none}54%,100%{opacity:0;transform:scale(.98)}}
 @keyframes wp-demo{0%,51%{opacity:0;transform:translateY(4px)}54%,80%{opacity:1;transform:none}83%,100%{opacity:0;transform:translateY(-3px)}}
 @keyframes wp-complete{0%,80%{opacity:0;transform:scale(.97)}83%,96%{opacity:1;transform:none}100%{opacity:0;transform:scale(.98)}}
 
 .wp-character{animation:wp-enter 15s cubic-bezier(.22,.8,.32,1) infinite}
-@keyframes wp-enter{0%,100%{transform:translateX(-25px);opacity:0}4%,96%{transform:translateX(0);opacity:1}}
+@keyframes wp-enter{0%,100%{transform:translateX(-12px)}4%,96%{transform:none}}
 .wp-character-lean{transform-origin:50% 95%;animation:wp-lean 15s ease-in-out infinite}
 @keyframes wp-lean{0%,18%,44%,100%{transform:none}25%,37%{transform:rotate(3deg) translateY(2px)}42%{transform:rotate(-3deg) translateY(-2px)}85%,94%{transform:rotate(-1deg)}}
 .wp-rest-arm{opacity:1}
 .wp-wave-arm{transform-origin:14% 70%;animation:wp-wave 15s ease-in-out infinite}
-@keyframes wp-wave{0%,14%,100%{opacity:0;transform:rotate(0)}3%,8%,12%{opacity:1;transform:rotate(-8deg)}5%,10%{opacity:1;transform:rotate(15deg)}13%{opacity:1;transform:rotate(0)}}
+@keyframes wp-wave{0%,100%{opacity:1;transform:rotate(0)}14%,98%{opacity:0;transform:rotate(0)}3%,8%,12%{opacity:1;transform:rotate(-8deg)}5%,10%{opacity:1;transform:rotate(15deg)}13%{opacity:1;transform:rotate(0)}}
 .wp-point-arm{transform-origin:9% 16%;animation:wp-point 15s ease-in-out infinite}
-@keyframes wp-point{0%,12%,20%,43%,55%,88.5%,98%,100%{opacity:0;transform:none}13%,18%{opacity:1;transform:none}44%,53%{opacity:1;transform:rotate(-16deg)}90%,96%{opacity:1;transform:rotate(26deg)}}
+@keyframes wp-point{0%,12%,20%,43%,55%,88.5%,99%,100%{opacity:0;transform:none}13%,18%{opacity:1;transform:none}44%,53%{opacity:1;transform:rotate(-16deg)}90%,98%{opacity:1;transform:rotate(32deg)}}
 .wp-think-arm{animation:wp-think 15s ease-in-out infinite}
-@keyframes wp-think{0%,18%,39%,100%{opacity:0;transform:translateY(3px)}22%,37%{opacity:1;transform:none}}
+@keyframes wp-think{0%,18%,43%,100%{opacity:0;transform:translateY(3px)}20%,42%{opacity:1;transform:none}}
 .wp-thumb-arm{transform-origin:8% 55%;animation:wp-thumb 15s ease-in-out infinite}
 @keyframes wp-thumb{0%,80%,89%,100%{opacity:0;transform:rotate(9deg)}83%,87.5%{opacity:1;transform:rotate(-6deg)}}
 .wp-face-smile{animation:wp-smile 15s steps(1,end) infinite}
@@ -131,3 +131,32 @@
   .windows-promo .wp-complete,.windows-promo .wp-thumb-arm,.windows-promo .wp-face-smile{opacity:1}
   .wp-download{transition:none}
 }
+
+.wp-copy h2 span{color:var(--accent)}
+.wp-offer::before{content:"";position:absolute;inset:-18px -14px -10px;z-index:-1;background:radial-gradient(ellipse at 33% 56%,var(--sky) 10%,transparent 72%);pointer-events:none}
+.wp-pocket{opacity:0;animation:wp-pocket 15s linear infinite}
+@keyframes wp-pocket{0%,53%,82%,100%{opacity:0}55%,80%{opacity:1}}
+.windows-promo[data-wave=true] .wp-pocket{visibility:hidden}
+.wp-head{transform-origin:50% 92%;animation:wp-look 15s ease-in-out infinite}
+@keyframes wp-look{
+  0%,100%{transform:rotate(-6deg)}
+  6%,47%,85%{transform:rotate(2deg)}
+  18%,33%,60%,77%{transform:translate(3px,2px) rotate(8deg)}
+  25%,36%{transform:translate(1px,3px) rotate(4deg)}
+  41%,82%{transform:translateY(-4px) rotate(-5deg)}
+  88%{transform:translateY(2px)}
+}
+.wp-eyes{animation:wp-blink 5s linear infinite}
+@keyframes wp-blink{0%,30%,34%,93%,97%,100%{transform:none}32%,95%{transform:scaleY(.08)}}
+.wp-fan-left{animation:wp-fan-left 15s ease-in-out infinite}
+.wp-fan-right{animation:wp-fan-right 15s ease-in-out infinite}
+@keyframes wp-fan-left{0%,100%{transform:translate(22px,-5px) rotate(16deg)}5%,94%{transform:none}}
+@keyframes wp-fan-right{0%,100%{transform:translate(-22px,-5px) rotate(-16deg)}5%,94%{transform:none}}
+.wp-first-click{animation:wp-first-click 15s ease-in-out infinite}
+@keyframes wp-first-click{0%,7%,100%{transform:translate(40px,-18px)}14%,19%{transform:none}16%{transform:scale(.78)}}
+.wp-celebrate{animation:wp-burst 15s ease-out infinite}
+@keyframes wp-burst{0%,82%,91%,100%{opacity:0;transform:scale(.65)}85%{opacity:1;transform:scale(.92)}90%{opacity:0;transform:scale(1.16)}}
+.wp-download::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff5,transparent 65%);animation:wp-shine 15s ease-in-out infinite;transform:translateX(-120%);pointer-events:none}
+@keyframes wp-shine{0%,88%{transform:translateX(-120%)}96%,100%{transform:translateX(120%)}}
+.windows-promo[data-running=false] .wp-download::after{animation-play-state:paused}
+.windows-promo[data-reduced=true] .wp-download::after,.windows-promo[data-reduced=true] .wp-celebrate{display:none}

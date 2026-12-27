@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Download, Pause, Play} from 'lucide-react';
+import {Pause, Play} from 'lucide-react';
 import './windows-promo.css';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
@@ -43,6 +43,10 @@ function Character({onWave}:{onWave:()=>void}){
       <path d="M84 103 98 104 102 166 78 167Z" fill="#f9e5c7"/>
       <path d="m76 104 4 17-7 10 5 31M101 107l-6 16 9 10-3 30M61 143l8 2M110 143l7-2" fill="none" stroke="#8d3827" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
       <path d="M64 132 64 158M68 132v22M111 132v23" stroke="#f18b54" strokeWidth=".9" opacity=".7"/>
+      <g className="wp-pocket">
+        <path d="M111 114Q125 110 131 132L135 151Q134 159 115 165L107 155 118 145 111 133" fill="#cb5331" stroke="#743723" strokeWidth="2"/>
+        <path d="M110 154l-8 6 6 8 8-5Z" fill="#efbb8e" stroke="#8d5036"/>
+      </g>
       {/* Near arm / a hand resting by their side. */}
       <g className="wp-rest-arm">
         <path d="M65 111Q54 110 48 125l-6 22 7 24 13-4-5-20 12-20Z" fill="#bb492d" stroke="#743723" strokeWidth="2" strokeLinejoin="round"/>
@@ -77,16 +81,25 @@ function Character({onWave}:{onWave:()=>void}){
       </g>
       {/* Face, hair, nose, collar and three expressive mouth/eye poses. */}
       <path d="M79 92v17l9 9 11-11V92Z" fill="#dca071" stroke="#8d5036" strokeWidth="1.5"/>
+      <g className="wp-head">
       <path d="M64 55q-2-23 25-26 30-4 35 23l-6 28-11 15-36-5Z" fill="#3b2b28" stroke="#392922" strokeWidth="2"/>
       <path d="M70 64q-8-9-10 0-2 7 5 12l6 1M116 63q8-6 8 3 0 8-7 12" fill="#e9af7e" stroke="#8d5036" strokeWidth="1.6"/>
       <path d="M70 47Q92 54 109 46l8 18q1 22-15 32-17 9-30-5-9-10-7-29Z" fill="#efbb8e" stroke="#8d5036" strokeWidth="1.7"/>
       <path d="M65 65q-6-12 0-23 8-14 22-14 14-2 25 7 8 7 6 23l-9-10q-18 10-35 1l-6 18Z" fill="#3d2c27"/>
       <path d="M71 40q16-13 36-1M74 46q18 5 31-2" fill="none" stroke="#785044" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M60 61Q42 47 56 32Q45 18 70 16Q83 2 104 14Q127 10 131 33Q139 48 118 61L111 42Q107 56 88 53L93 47Q80 56 71 51L66 67Z" fill="#36232a"/>
+      <path d="M55 34Q55 4 85 7Q119 1 127 33Z" fill="#e48b28" stroke="#753c22" strokeWidth="2"/>
+      <path d="M65 31Q65 15 78 9M78 28L84 9M94 27L92 8M109 28Q109 16 102 10" stroke="#b96421" fill="none" strokeWidth="2"/>
+      <path d="M53 33Q83 18 128 27Q134 29 131 44Q86 35 55 49Q48 44 53 33Z" fill="#ffb839" stroke="#783a22" strokeWidth="2"/>
+      <path d="M57 36Q86 24 125 31" stroke="#ffdc79" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M61 37l2 7m6-10 2 7m6-9 2 7m7-8 1 7m9-8v7m10-6v6" stroke="#d88227" strokeWidth="1.7"/>
+      <g transform="translate(112 27) rotate(6)"><rect width="12" height="14" rx="2" fill="#ffefc6"/><path d="M3 4h6v6H3Zm2-2h6v6" stroke="#a83a1d" strokeWidth="1.3"/></g>
       <path d="M92 64 88 77l6 1" fill="none" stroke="#aa6a4e" strokeWidth="1.6" strokeLinecap="round"/>
       <ellipse cx="75" cy="79" rx="5" ry="2.5" fill="#d97c61" opacity=".65"/>
       <ellipse cx="109" cy="79" rx="5" ry="2.5" fill="#d97c61" opacity=".65"/>
       <g className="wp-face-smile" stroke="#392922" strokeLinecap="round" strokeWidth="2" fill="none">
-        <path d="M76 66q4-4 8 0M100 66q4-4 8 0M80 84q12 11 23-1"/>
+        <path d="M80 84q12 11 23-1"/>
+        <g className="wp-eyes" fill="#382629"><ellipse cx="81" cy="67" rx="1.7" ry="3"/><ellipse cx="105" cy="67" rx="1.7" ry="3"/></g>
         <path d="M80 59q4-3 8-1M100 58q5-2 9 1" strokeWidth="1.4"/>
       </g>
       <g className="wp-face-worry" stroke="#392922" strokeLinecap="round" strokeWidth="2" fill="none">
@@ -96,6 +109,16 @@ function Character({onWave}:{onWave:()=>void}){
         <ellipse cx="80" cy="65" rx="2.6" ry="4"/><ellipse cx="104" cy="65" rx="2.6" ry="4"/>
         <ellipse cx="92" cy="86" rx="5.5" ry="6" fill="#7c3c2d"/><path d="M75 56q4-4 10-2M99 54q6-2 11 2" stroke="#392922" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
       </g>
+      <g stroke="#302932" strokeWidth="2.3" fill="#fff" fillOpacity=".09">
+        <circle cx="80" cy="66" r="11"/><circle cx="104" cy="66" r="11"/>
+        <path d="M91 65h2M69 64l-7-3M115 64l5-3"/>
+      </g>
+      <path d="M72 65q0-4 5-6M96 65q0-4 5-6" stroke="#fff5d6" strokeLinecap="round" strokeWidth="2"/>
+      </g>
+      <path d="M77 110Q71 127 73 148L88 151L91 111Z" fill="#23514b" stroke="#203733" strokeWidth="1.7"/>
+      <path d="M74 138l14 3M74 143l13 3" stroke="#edb960" strokeWidth="2"/>
+      <path d="M70 96Q89 106 107 97Q114 101 109 113Q90 123 70 111Q65 104 70 96Z" fill="#316e61" stroke="#203733" strokeWidth="2"/>
+      <path d="M72 102Q88 112 105 104" stroke="#76a486" strokeWidth="2" strokeLinecap="round"/>
     </g>
   </g>;
 }
@@ -128,14 +151,17 @@ function PromoFilm({onWave}:{onWave:()=>void}){
     </g>
     {/* Scene 1: a caption and a quiet browser. */}
     <g className="wp-intro wp-phase">
-      <path d="M192 4h264q12 0 12 12v12q0 12-12 12H217l-15 10 4-10h-14q-12 0-12-12V16q0-12 12-12Z" fill="#fffaf0" stroke="#a46b48" strokeWidth="1.2"/>
-      <text x="324" y="27" textAnchor="middle" fill="#593828" fontSize="15.5" fontWeight="700">Still opening a website for every PDF?</text>
+      <path d="M182 3H468Q487 3 487 22T468 41H195L172 49L178 40Q163 37 163 22Q163 3 182 3Z" fill="#422820" stroke="#422820" strokeWidth="1.2"/>
+      <text x="324" y="27" textAnchor="middle" fill="#fff8e6" fontSize="16" fontWeight="700">Still opening a website for every PDF?</text>
       <rect x="222" y="70" width="240" height="18" rx="4" fill="#ead5bd"/>
       <circle cx="230" cy="79" r="2.6" fill="#ba5430"/><circle cx="239" cy="79" r="2.6" fill="#dca755"/><circle cx="248" cy="79" r="2.6" fill="#77906b"/>
       <rect x="261" y="74" width="190" height="10" rx="3" fill="#fff9ef"/>
-      <PdfPaper x={325} y={102}/>
-      <text x="342" y="171" textAnchor="middle" fill="#694c36" fontSize="13" fontWeight="700">Find a PDF tool</text>
-      <rect x="298" y="180" width="88" height="14" rx="7" fill="#e6ceb3"/>
+      <g className="wp-fan-left"><PdfPaper x={297} y={108} rotate={-20}/></g>
+      <g className="wp-fan-right"><PdfPaper x={350} y={108} rotate={20}/></g>
+      <PdfPaper x={324} y={99}/>
+      <rect x="278" y="165" width="128" height="28" rx="7" fill="#b63a08"/>
+      <text x="342" y="184" textAnchor="middle" fill="white" fontSize="14" fontWeight="700">Choose files</text>
+      <g className="wp-first-click"><Pointer x={386} y={181}/></g>
     </g>
     {/* Scene 2: browser tabs cascade and documents pile up. */}
     <g className="wp-problem wp-phase">
@@ -154,7 +180,7 @@ function PromoFilm({onWave}:{onWave:()=>void}){
       <g className="wp-pile-three"><PdfPaper x={478} y={185} rotate={-13}/></g>
       <path d="M22 75q-7-8 2-9t3-10q-5-7 7-8" stroke="#ac4b31" strokeWidth="2" strokeLinecap="round"/>
       <rect x="212" y="10" width="260" height="31" rx="9" fill="#fff8e9" fillOpacity=".94" stroke="#c78b59" strokeWidth="1"/>
-      <text x="342" y="30" fill="#733f2c" fontSize="15" textAnchor="middle" fontWeight="700">Another tab. Another file picker.</text>
+      <text x="342" y="30" fill="#733f2c" fontSize="15" textAnchor="middle" fontWeight="700">More tabs. Same PDF.</text>
     </g>
     {/* Scene 3: the app enters, and the clutter clears. */}
     <g className="wp-solution wp-phase">
@@ -201,14 +227,15 @@ function PromoFilm({onWave}:{onWave:()=>void}){
         <g className="wp-save-pointer"><Pointer x={405} y={170}/></g>
       </g>
       <rect x="224" y="10" width="236" height="31" rx="9" fill="#fff8e9" fillOpacity=".94" stroke="#c78b59" strokeWidth="1"/>
-      <text x="342" y="30" fontSize="15" textAnchor="middle" fontWeight="700" fill="#75462e">Right-click → PDFToolsHub</text>
+      <text x="342" y="30" fontSize="15" textAnchor="middle" fontWeight="700" fill="#75462e">Right-click your PDF</text>
     </g>
     {/* Scene 5: completed operation and a friendly thumbs-up. */}
     <g className="wp-complete wp-phase">
+      <g className="wp-celebrate">{[0,25,155,180,205,335].map(angle=><g key={angle} transform={`rotate(${angle} 342 128)`}><path d="M392 128l12-3-5 8Z" fill={angle%120?'#cf4821':'#e89c20'}/></g>)}</g>
       <circle cx="342" cy="128" r="47" fill="#daecd5"/>
       <circle cx="342" cy="128" r="35" fill="#4c795e"/>
       <path className="wp-check" d="m325 129 11 12 24-26" fill="none" stroke="#fffaf1" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/>
-      <text x="342" y="185" textAnchor="middle" fill="#38674c" fontSize="14" fontWeight="700">Saved successfully.</text>
+      <text x="342" y="185" textAnchor="middle" fill="#38674c" fontSize="14" fontWeight="700">Copy saved.</text>
       <rect x="213" y="10" width="258" height="31" rx="9" fill="#fff8e9" fillOpacity=".94" stroke="#c78b59" strokeWidth="1"/>
       <text x="342" y="30" textAnchor="middle" fontSize="15" fontWeight="700" fill="#75462e">No unnecessary browser tabs.</text>
     </g>
@@ -252,10 +279,10 @@ export function WindowsPromo(){
     </div>
     <div className="wp-offer">
       <div className="wp-copy">
-        <h2>Right-click. Done.</h2>
+        <h2>Right-click. <span>Done.</span></h2>
         <p>Your favourite PDF tools, right inside Windows.</p>
       </div>
-      <a className="wp-download" href="./desktop.html"><Download size={18}/>Get the Windows App</a>
+      <a className="wp-download" href="./desktop.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h7v7H0zm9 0h7v7H9zM0 9h7v7H0zm9 0h7v7H9z"/></svg>Get the Windows App</a>
     </div>
     <span className="sr-only">Windows beta: open PDFToolsHub from the File Explorer PDF context menu, review your operation and save. No unnecessary browser tabs.</span>
   </section>;
