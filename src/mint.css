@@ -83,7 +83,7 @@
   .mint .wp-screen button svg{color:#75462e;width:16px}
   .mint .wp-tour section>a{margin-top:18px;background:var(--accent);color:var(--on-press);border-radius:14px;justify-content:center;gap:6px}
   .mint .wp-tour a svg{color:inherit}
-  .mint .wp-compact strong{font:700 clamp(15px,4.2vw,18px)/1.2 "DM Sans",sans-serif;letter-spacing:-.035em}
+  .mint .wp-compact strong{font:700 clamp(13px,4.15vw,18px)/1.2 "DM Sans",sans-serif;letter-spacing:-.035em}
   .mint .wp-compact>span{font-size:clamp(11px,3.15vw,13px);font-weight:700;color:var(--accent)}
   .mint .wp-compact>span:after{content:" ↗"}
   .mint .windows-promo .wp-visual .wp-motion-control{position:absolute;inset:50% 2px auto auto;transform:translateY(-50%);background:none;color:var(--accent);box-shadow:none;border:0}

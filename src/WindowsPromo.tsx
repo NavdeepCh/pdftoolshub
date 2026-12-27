@@ -285,8 +285,8 @@ export function WindowsPromo({compact=false}:{compact?:boolean}){
       {!reduced&&<button className="wp-motion-control" type="button" onClick={()=>{setPaused(p=>!p);setWaving(false)}} aria-label={paused?'Play Windows app animation':'Pause Windows app animation'} title={paused?'Play animation':'Pause animation'}>{paused?<Play size={14} fill="currentColor"/>:<Pause size={14} fill="currentColor"/>}</button>}
     </div>
     <a className="wp-compact" href="./desktop.html">
-      <strong>Right-click. <span>Done.</span></strong>
-      <span>Get the Windows App</span>
+      <strong>Merge &amp; compress PDFs</strong>
+      <span>Get the Windows app</span>
     </a>
     {compact&&<dialog className="wp-tour" ref={walkthrough} aria-labelledby="wp-title" onClose={()=>setWatching(false)}
       onClick={e=>{if(e.target===walkthrough.current)walkthrough.current.close()}}>
