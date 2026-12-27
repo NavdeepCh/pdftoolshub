@@ -30,7 +30,7 @@ with sync_playwright() as p:
     assert page.locator('.wp-film').evaluate("el=>el.getAnimations({subtree:true}).every(a=>a.playState==='paused')")
     promo.get_by_role('button',name='Play Windows app animation').click()
     expect(promo).to_have_attribute("data-running","true")
-    head=page.locator('.wp-head').bounding_box()
+    head=promo.locator('.wp-head').bounding_box()
     page.mouse.move(head['x']+head['width']/2,head['y']+head['height']/2)
     expect(promo).to_have_attribute("data-wave","true")
     expect(promo).to_have_attribute("data-wave","false")
@@ -52,7 +52,16 @@ with sync_playwright() as p:
             assert page.locator('.landscape h1').bounding_box()['x']+page.locator('.landscape h1').bounding_box()['width']<=promo.bounding_box()['x']+1
         elif width==390:
             assert not promo.is_visible()
-            assert page.locator('.mobile-desktop-link').is_visible()
+            teaser=page.get_by_role('button',name='Show Windows app demo')
+            assert teaser.is_visible()
+            teaser.click()
+            expect(promo).to_have_attribute("data-running","true")
+            assert cta.is_visible()
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            promo.get_by_role('button',name='Pause Windows app animation').click()
+            promo.get_by_role('button',name='Play Windows app animation').click()
+            page.get_by_role('button',name='Close Windows app demo').click()
+            expect(promo).to_have_attribute("data-running","false")
             assert page.locator('.landscape').evaluate("e=>getComputedStyle(e).backgroundImage")=='none'
             assert page.locator('.tool-card').first.is_visible()
             assert promo.get_attribute('data-running')=='false'

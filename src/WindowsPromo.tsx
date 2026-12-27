@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Pause, Play} from 'lucide-react';
+import {ChevronDown, Pause, Play} from 'lucide-react';
 import './windows-promo.css';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
@@ -242,7 +242,17 @@ function PromoFilm({onWave}:{onWave:()=>void}){
   </svg>;
 }
 
-export function WindowsPromo(){
+export function WindowsTeaser({open,toggle}:{open:boolean;toggle:()=>void}){
+  return <button className="wp-teaser" aria-expanded={open} aria-controls="windows-demo"
+    aria-label={open?'Close Windows app demo':'Show Windows app demo'} onClick={toggle}>
+    <svg aria-hidden="true" viewBox="28 0 155 156" width="42" height="42" fill="none">
+      <Character onWave={()=>{}}/>
+    </svg>
+    Windows<ChevronDown size={14}/>
+  </button>;
+}
+
+export function WindowsPromo({expanded}:{expanded:boolean}){
   const root=useRef<HTMLElement>(null);
   const [paused,setPaused]=useState(false);
   const [reduced,setReduced]=useState(()=>matchMedia(motionQuery).matches);
@@ -272,7 +282,7 @@ export function WindowsPromo(){
     clearTimeout(waveTimer.current);
     waveTimer.current=setTimeout(()=>setWaving(false),1050);
   }
-  return <section ref={root} className="windows-promo" data-running={running} data-reduced={reduced} data-wave={waving} aria-label="PDFToolsHub for Windows">
+  return <section ref={root} id="windows-demo" data-expanded={expanded} className="windows-promo" data-running={running} data-reduced={reduced} data-wave={waving} aria-label="PDFToolsHub for Windows">
     <div className="wp-visual">
       <PromoFilm onWave={wave}/>
       {!reduced&&<button className="wp-motion-control" type="button" onClick={()=>{setPaused(p=>!p);setWaving(false)}} aria-label={paused?'Play Windows app animation':'Pause Windows app animation'} title={paused?'Play animation':'Pause animation'}>{paused?<Play size={14} fill="currentColor"/>:<Pause size={14} fill="currentColor"/>}</button>}
