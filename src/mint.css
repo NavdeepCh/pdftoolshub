@@ -73,6 +73,16 @@
   .mint .wp-film,.mint .wp-offer{display:none}
   .mint .maple-scene{display:block;width:100%}
   .mint .wp-compact{display:grid;align-content:center;gap:2px;min-height:46px;flex:1;color:var(--text)}
+  .mint .wp-compact::after{display:none}
+  .mint .wp-watch{width:100%;position:relative;border-radius:14px}
+  .wp-watch>svg:last-child{position:absolute;right:0;bottom:1px;width:22px;height:22px;padding:4px;border-radius:50%;color:var(--on-press);background:var(--accent);border:2px solid var(--soft)}
+  .windows-promo:has(.wp-tour[open]) .maple-scene *{animation-play-state:paused}
+  .mint .wp-tour .wp-screen{position:relative;border-radius:16px;background:#fff0d7;overflow:hidden;margin-top:8px}
+  .mint .wp-tour .wp-film{display:block;width:100%;max-height:230px}
+  .mint .wp-tour .wp-screen button{position:absolute;right:0;bottom:0;background:#fff0d7;border-radius:16px 0 0}
+  .mint .wp-screen button svg{color:#75462e;width:16px}
+  .mint .wp-tour section>a{margin-top:18px;background:var(--accent);color:var(--on-press);border-radius:14px;justify-content:center;gap:6px}
+  .mint .wp-tour a svg{color:inherit}
   .mint .wp-compact strong{font:700 clamp(15px,4.2vw,18px)/1.2 "DM Sans",sans-serif;letter-spacing:-.035em}
   .mint .wp-compact>span{font-size:clamp(11px,3.15vw,13px);font-weight:700;color:var(--accent)}
   .mint .wp-compact>span:after{content:" ↗"}
@@ -125,4 +135,11 @@
   @media(prefers-reduced-motion:reduce){
     .mint,.mint *,.editor-shell *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
+}
+@media (max-height:500px) and (min-width:600px) and (orientation:landscape){
+  .mint .wp-tour{width:min(94%,760px)}
+  .mint .wp-tour section{display:grid;grid-template-columns:1.4fr 1fr;gap:10px 18px;padding:10px 18px calc(16px + env(safe-area-inset-bottom))}
+  .mint .wp-tour section>div:first-child{grid-column:1/-1}
+  .mint .wp-tour .wp-screen{grid-row:2/4;margin:0;align-self:center}
+  .mint .wp-tour section>a,.mint .wp-tour p{margin:0;align-self:center;font-size:14px}
 }

@@ -105,7 +105,7 @@ export function MintHome({view,query,setQuery,navigate,list,setList,setView,sele
           }}>
           <t.icon size={29} strokeWidth={1.9}/><strong>{t.name}</strong>
         </a>
-        {i===8&&!native&&!ids&&view==='All tools'&&!query.trim()&&<WindowsPromo/>}
+        {i===8&&!native&&!ids&&view==='All tools'&&!query.trim()&&<WindowsPromo compact/>}
       </Fragment>)}
     </div>
     {!results.length&&<section className="m-empty">

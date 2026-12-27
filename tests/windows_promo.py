@@ -61,6 +61,15 @@ with sync_playwright() as p:
             promo.get_by_role('button',name='Pause Windows app animation').click()
             expect(promo.locator('.maple-sheet')).to_have_css('animation-play-state','paused')
             promo.get_by_role('button',name='Play Windows app animation').click()
+            promo.locator('.wp-watch').click()
+            tour=promo.get_by_role('dialog')
+            expect(tour.locator('.wp-film')).to_be_visible()
+            assert tour.get_by_role('link').get_attribute('href')=='./desktop.html'
+            tour.get_by_role('button',name='Pause walkthrough').click()
+            expect(promo).to_have_attribute('data-running','false')
+            tour.get_by_role('button',name='Play walkthrough').click()
+            tour.get_by_role('button',name='Close walkthrough').click()
+            expect(tour).to_be_hidden()
             assert page.locator('.landscape').count()==0
             assert page.locator('.m-tile').first.is_visible()
             expect(promo).to_have_attribute('data-running','true')

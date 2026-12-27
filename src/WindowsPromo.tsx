@@ -1,6 +1,6 @@
 import {MaplePanda} from './MaplePanda';
 import {useEffect, useRef, useState} from 'react';
-import {Pause, Play} from 'lucide-react';
+import {Pause, Play, X, ArrowUpRight} from 'lucide-react';
 import './windows-promo.css';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
@@ -243,7 +243,10 @@ function PromoFilm({onWave}:{onWave:()=>void}){
   </svg>;
 }
 
-export function WindowsPromo(){
+export function WindowsPromo({compact=false}:{compact?:boolean}){
+  const walkthrough=useRef<HTMLDialogElement>(null);
+  const [watching,setWatching]=useState(false);
+  const [filmPaused,setFilmPaused]=useState(false);
   const root=useRef<HTMLElement>(null);
   const [paused,setPaused]=useState(false);
   const [reduced,setReduced]=useState(()=>matchMedia(motionQuery).matches);
@@ -266,7 +269,7 @@ export function WindowsPromo(){
       clearTimeout(waveTimer.current);
     };
   },[]);
-  const running=!paused&&!reduced&&visible&&pageVisible;
+  const running=!reduced&&pageVisible&&(watching?!filmPaused:!paused&&visible);
   function wave(){
     if(!running||waving)return;
     setWaving(true);
@@ -275,14 +278,32 @@ export function WindowsPromo(){
   }
   return <section ref={root} id="windows-demo" className="windows-promo" data-running={running} data-reduced={reduced} data-wave={waving} aria-label="PDFToolsHub for Windows">
     <div className="wp-visual">
-      <PromoFilm onWave={wave}/>
-      <MaplePanda/>
+      {compact?<button className="wp-watch" aria-label="See how the Windows app works" aria-haspopup="dialog"
+        onClick={()=>{setFilmPaused(false);setWatching(true);walkthrough.current?.showModal()}}>
+        <MaplePanda/><Play size={12} fill="currentColor"/>
+      </button>:<><PromoFilm onWave={wave}/><MaplePanda/></>}
       {!reduced&&<button className="wp-motion-control" type="button" onClick={()=>{setPaused(p=>!p);setWaving(false)}} aria-label={paused?'Play Windows app animation':'Pause Windows app animation'} title={paused?'Play animation':'Pause animation'}>{paused?<Play size={14} fill="currentColor"/>:<Pause size={14} fill="currentColor"/>}</button>}
     </div>
     <a className="wp-compact" href="./desktop.html">
       <strong>Right-click. <span>Done.</span></strong>
       <span>Get the Windows App</span>
     </a>
+    {compact&&<dialog className="wp-tour" ref={walkthrough} aria-labelledby="wp-title" onClose={()=>setWatching(false)}
+      onClick={e=>{if(e.target===walkthrough.current)walkthrough.current.close()}}>
+      <section>
+        <div><h2 id="wp-title">PDFToolsHub for Windows</h2>
+          <button aria-label="Close walkthrough" onClick={()=>walkthrough.current?.close()}><X/></button>
+        </div>
+        <div className="wp-screen">
+          {watching&&<PromoFilm onWave={wave}/>}
+          {!reduced&&<button aria-label={filmPaused?'Play walkthrough':'Pause walkthrough'} onClick={()=>setFilmPaused(p=>!p)}>
+            {filmPaused?<Play/>:<Pause/>}
+          </button>}
+        </div>
+        <p>Select PDFs in File Explorer, then right-click and choose PDFToolsHub to merge, compress or split them.</p>
+        <a href="./desktop.html">Get the Windows App <ArrowUpRight/></a>
+      </section>
+    </dialog>}
     <div className="wp-offer">
       <div className="wp-copy">
         <h2>Right-click. <span>Done.</span></h2>
