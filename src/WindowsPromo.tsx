@@ -1,6 +1,6 @@
 import {MaplePanda} from './MaplePanda';
 import {useEffect, useRef, useState} from 'react';
-import {ChevronDown, Pause, Play} from 'lucide-react';
+import {Pause, Play} from 'lucide-react';
 import './windows-promo.css';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
@@ -243,15 +243,7 @@ function PromoFilm({onWave}:{onWave:()=>void}){
   </svg>;
 }
 
-export function WindowsTeaser({open,toggle}:{open:boolean;toggle:()=>void}){
-  return <button className="wp-teaser" aria-expanded={open} aria-controls="windows-demo"
-    aria-label={open?'Close Windows app demo':'Show Windows app demo'} onClick={toggle}>
-    <MaplePanda mini/>
-    Windows<ChevronDown size={14}/>
-  </button>;
-}
-
-export function WindowsPromo({expanded}:{expanded:boolean}){
+export function WindowsPromo(){
   const root=useRef<HTMLElement>(null);
   const [paused,setPaused]=useState(false);
   const [reduced,setReduced]=useState(()=>matchMedia(motionQuery).matches);
@@ -281,12 +273,16 @@ export function WindowsPromo({expanded}:{expanded:boolean}){
     clearTimeout(waveTimer.current);
     waveTimer.current=setTimeout(()=>setWaving(false),1050);
   }
-  return <section ref={root} id="windows-demo" data-expanded={expanded} className="windows-promo" data-running={running} data-reduced={reduced} data-wave={waving} aria-label="PDFToolsHub for Windows">
+  return <section ref={root} id="windows-demo" className="windows-promo" data-running={running} data-reduced={reduced} data-wave={waving} aria-label="PDFToolsHub for Windows">
     <div className="wp-visual">
       <PromoFilm onWave={wave}/>
-      {expanded&&<MaplePanda/>}
+      <MaplePanda/>
       {!reduced&&<button className="wp-motion-control" type="button" onClick={()=>{setPaused(p=>!p);setWaving(false)}} aria-label={paused?'Play Windows app animation':'Pause Windows app animation'} title={paused?'Play animation':'Pause animation'}>{paused?<Play size={14} fill="currentColor"/>:<Pause size={14} fill="currentColor"/>}</button>}
     </div>
+    <a className="wp-compact" href="./desktop.html">
+      <strong>Right-click. <span>Done.</span></strong>
+      <span>Get the Windows App</span>
+    </a>
     <div className="wp-offer">
       <div className="wp-copy">
         <h2>Right-click. <span>Done.</span></h2>

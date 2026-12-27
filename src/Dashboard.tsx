@@ -8,7 +8,7 @@ import {tools, categories, type Tool, type ToolId} from './tools';
 import {pathFor,native} from './routes';
 
 import {roadmap} from './roadmap';
-import {WindowsPromo,WindowsTeaser} from './WindowsPromo';
+import {WindowsPromo} from './WindowsPromo';
 
 type Category = typeof categories[number];
 type View = Category | 'Favorites' | 'Recent' | 'In progress';
@@ -58,7 +58,6 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
   const [query,setQuery] = useState('');
   const [homeCollapsed,setHomeCollapsed] = useState(true);
   const [editorCollapsed,setEditorCollapsed] = useState(true);
-  const [showDemo,setShowDemo]=useState(false);
   const [mobileOpen,setMobileOpen] = useState(false);
   const [list,setList] = useState(()=>{try{return localStorage.getItem('pdfhub-layout')==='list'}catch{return false}});
   const search = useRef<HTMLInputElement>(null);
@@ -123,7 +122,7 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
   const forthcoming=roadmap.filter(t=>matches(t)&&(view==='All tools'||view==='In progress'||view===t.category));
 
   const scene = <header className={'landscape'+(!native?' landscape-with-promo':'')}>
-    <div className="mobile-header"><Brand home={home}/>{!native&&<WindowsTeaser open={showDemo} toggle={()=>setShowDemo(v=>!v)}/>}{themeButton}</div>
+    <div className="mobile-header"><Brand home={home}/>{themeButton}</div>
     <div className="landscape-content">
 
       <h1>{inTools?<>Make PDFs work <span>for you.</span></>:labels[view]}</h1>
@@ -145,7 +144,7 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
           }}/>
         {query?<button className="clear-search" aria-label="Clear search" onClick={()=>{setQuery('');search.current?.focus()}}><X size={18}/></button>:<kbd aria-hidden="true">/</kbd>}
       </div>
-      {!native&&<WindowsPromo expanded={showDemo}/>}
+      {!native&&<WindowsPromo/>}
     </div>
   </header>;
 

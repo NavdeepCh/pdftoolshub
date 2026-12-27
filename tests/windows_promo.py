@@ -51,23 +51,19 @@ with sync_playwright() as p:
             assert cta.is_visible(),width
             assert page.locator('.landscape h1').bounding_box()['x']+page.locator('.landscape h1').bounding_box()['width']<=promo.bounding_box()['x']+1
         elif width==390:
-            assert not promo.is_visible()
-            teaser=page.get_by_role('button',name='Show Windows app demo')
-            assert teaser.is_visible()
-            expect(teaser.locator('.maple-mini')).to_be_visible()
-            teaser.click()
             expect(promo.locator('.maple-scene')).to_be_visible()
             expect(promo.locator('.wp-film')).to_be_hidden()
             expect(promo).to_have_attribute("data-running","true")
-            assert cta.is_visible()
-            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            link=promo.locator('.wp-compact')
+            expect(link).to_be_visible()
+            assert link.get_attribute('href')=='./desktop.html'
+            assert promo.bounding_box()['height']<=60
             promo.get_by_role('button',name='Pause Windows app animation').click()
+            expect(promo.locator('.maple-sheet')).to_have_css('animation-play-state','paused')
             promo.get_by_role('button',name='Play Windows app animation').click()
-            page.get_by_role('button',name='Close Windows app demo').click()
-            expect(promo).to_have_attribute("data-running","false")
             assert page.locator('.landscape').evaluate("e=>getComputedStyle(e).backgroundImage")=='none'
             assert page.locator('.tool-card').first.is_visible()
-            assert promo.get_attribute('data-running')=='false'
+            expect(promo).to_have_attribute('data-running','true')
     page.set_viewport_size({'width':1440,'height':900})
     page.emulate_media(reduced_motion='reduce')
     expect(promo).to_have_attribute("data-reduced","true")

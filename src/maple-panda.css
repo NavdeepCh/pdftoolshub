@@ -1,20 +1,11 @@
 .maple-scene{display:none}
-.maple-mini{width:41px;height:41px;align-self:flex-end}
 .maple-panda,.maple-paw,.maple-eye,.maple-tail,.maple-sheet,.maple-done{transform-box:fill-box;transform-origin:center}
 .maple-panda,.maple-tail{transform-origin:center bottom}
-.maple-mini .maple-panda{animation:maple-hello 1.8s ease-in-out 2}
-.maple-mini .maple-paw{animation:maple-wave 1.8s ease-in-out 2}
-@keyframes maple-hello{0%,100%{transform:none}20%{transform:translateY(8px)}43%,74%{transform:rotate(7deg) translateY(-2px)}}
-@keyframes maple-wave{0%,20%,90%,100%{transform:none}40%,71%{transform:translate(-5px,-19px) rotate(-28deg)}55%,80%{transform:translate(2px,-15px) rotate(20deg)}}
 @media(max-width:680px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
   .wp-visual .wp-film{display:none}
   .maple-scene{display:block;width:100%;max-width:360px;margin:auto;border-radius:12px}
-  .windows-promo .wp-motion-control{left:auto;right:0;top:0;bottom:auto;width:40px;height:40px}
-  .windows-promo .wp-offer{padding-top:10px}
-  .wp-teaser .maple-mini{margin-inline:2px}
   .maple-scene .maple-panda{animation:maple-catch 6s ease-in-out infinite}
   .maple-eye{animation:maple-blink 3s ease-in-out infinite}
-  .maple-mini .maple-eye{animation-iteration-count:1}
   .maple-tail{transform-origin:left bottom;animation:maple-swish 2s ease-in-out infinite}
   .maple-sheet{animation:maple-float 6s ease-in-out infinite}
   .maple-done{animation:maple-pop 6s ease-in-out infinite}
@@ -27,4 +18,4 @@
 @keyframes maple-float{0%,100%{transform:rotate(-13deg)}20%{transform:translate(5px,9px) rotate(9deg)}34%{transform:translate(27px,7px) rotate(-14deg)}48%,78%{transform:translate(97px,62px) scale(.48);opacity:1}79%{transform:translate(97px,62px) scale(.48);opacity:0}85%{transform:translate(-26px,-10px) rotate(-35deg);opacity:0}}
 @keyframes maple-pop{0%,46%,96%,100%{opacity:0;transform:scale(.35)}54%{opacity:1;transform:scale(1.22)}60%,88%{opacity:1;transform:none}}
 .windows-promo[data-running=false] .maple-scene *{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.maple-mini *,.maple-scene *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.maple-scene *{animation:none!important}}

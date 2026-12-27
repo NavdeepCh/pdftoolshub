@@ -22,9 +22,9 @@ function Panda(){
   </g>
 }
 
-export function MaplePanda({mini=false}:{mini?:boolean}){
-  return <svg className={mini?'maple-mini':'maple-scene'} viewBox={mini?'108 2 104 104':'0 0 320 148'} aria-hidden="true" fill="none">
-    {!mini&&<>
+export function MaplePanda(){
+  return <svg className="maple-scene" viewBox="15 0 280 148" aria-hidden="true" fill="none">
+    
       <circle cx="160" cy="78" r="68" fill="#ffbd4d" opacity=".55"/>
       <path d="M0 125Q48 84 119 117T256 108Q288 96 320 117V148H0Z" fill="#ea8a36" opacity=".23"/>
       <path d="M0 135Q44 112 115 131T242 125Q284 109 320 130V148H0Z" fill="#d95a25" opacity=".18"/>
@@ -35,9 +35,9 @@ export function MaplePanda({mini=false}:{mini?:boolean}){
         <path d="M199 117Q239 136 261 87" stroke="#ffaf52" strokeWidth="28" strokeDasharray="10 12" strokeLinecap="butt"/>
       </g>
       <path d="M101 121V84Q101 77 109 77H142L151 86H211Q219 86 219 94V123Z" fill="#d97214" stroke="#823e19" strokeWidth="2"/>
-    </>}
+    
     <g transform="translate(160 54)"><Panda/></g>
-    {!mini&&<>
+    
       <g className="maple-sheet">
         <path d="M43 23H74L86 35V76H43Q39 76 39 72V27Q39 23 43 23" fill="#fffdf6" stroke="#834225" strokeWidth="2"/>
         <path d="M74 23V35H86M48 63H76M48 68H67" stroke="#deab87" strokeWidth="2"/>
@@ -45,14 +45,14 @@ export function MaplePanda({mini=false}:{mini?:boolean}){
         <text x="62" y="52" textAnchor="middle" fontSize="12" fontWeight="700" fill="white">PDF</text>
       </g>
       <path d="M106 119L104 90H214L213 119" stroke="#c39059" fill="#fff6db" strokeWidth="2"/>
-    </>}
-    <path d={mini?'M112 87H208V106H112Z':'M98 104Q96 97 104 97H216Q224 97 222 104L216 130Q215 136 207 136H113Q105 136 104 130Z'} fill="#ffc452" stroke="#954813" strokeWidth="2"/>
-    {[-1,1].map(side=><g key={side} transform={`translate(${160+side*31} ${mini?87:97})`}>
+    
+    <path d="M98 104Q96 97 104 97H216Q224 97 222 104L216 130Q215 136 207 136H113Q105 136 104 130Z" fill="#ffc452" stroke="#954813" strokeWidth="2"/>
+    {[-1,1].map(side=><g key={side} transform={`translate(${160+side*31} 97)`}>
       <g className={side===-1?'maple-paw':''}><rect x="-10" y="-8" width="20" height="16" rx="8" fill="#592b24" stroke="#40201b" strokeWidth="2"/><path d="M-4 4V1M3 4V1" stroke="#bb7856" strokeLinecap="round" strokeWidth="2"/></g>
     </g>)}
-    {!mini&&<g className="maple-done">
+    <g className="maple-done">
       <circle cx="160" cy="116" r="15" fill="#166054" stroke="#fff5d6" strokeWidth="2"/>
       <path d="M153 116L158 121L167 111" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-    </g>}
+    </g>
   </svg>
 }
