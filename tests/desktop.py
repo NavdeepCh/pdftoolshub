@@ -6,7 +6,7 @@ base='http://127.0.0.1:4197/'
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox'])
  t=b.new_page(viewport={'width':1440,'height':850})
- t.goto(base);t.locator('.desktop-banner').wait_for()
+ t.goto(base);t.locator('.wp-download').wait_for()
  t.screenshot(path='/tmp/home.png')
  links=t.locator('.tool-card').evaluate_all('a=>a.map(e=>[e.href,e.querySelector("strong").innerText])')
  assert len(set(url for url,name in links))==35
@@ -14,7 +14,7 @@ with sync_playwright() as p:
   t.goto(url);t.locator('.workspace h1').wait_for(timeout=5000)
   assert t.locator('.workspace h1').inner_text()==name and name in t.title(),name
  print('35 standalone pages OK')
- t.goto(base);t.locator('.tool-card').first.click();t.go_back();t.locator('.desktop-banner').click()
+ t.goto(base);t.locator('.tool-card').first.click();t.go_back();t.locator('.wp-download').click()
  t.get_by_text('Download for Windows',exact=True).wait_for();t.screenshot(path='/tmp/desk.png')
  with t.expect_download() as d:t.get_by_text('Download for Windows',exact=True).click()
  data=d.value.path().read_bytes()

@@ -8,6 +8,7 @@ import {tools, categories, type Tool, type ToolId} from './tools';
 import {pathFor,native} from './routes';
 import {MonitorDown,ArrowUpRight} from 'lucide-react';
 import {roadmap} from './roadmap';
+import {WindowsPromo} from './WindowsPromo';
 
 type Category = typeof categories[number];
 type View = Category | 'Favorites' | 'Recent' | 'In progress';
@@ -120,10 +121,10 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
   const visible=listed.filter(matches);
   const forthcoming=roadmap.filter(t=>matches(t)&&(view==='All tools'||view==='In progress'||view===t.category));
 
-  const scene = <header className="landscape">
+  const scene = <header className={'landscape'+(!native?' landscape-with-promo':'')}>
     <div className="mobile-header"><Brand home={home}/>{themeButton}</div>
     <div className="landscape-content">
-      {!native&&<a className="desktop-banner" href="./desktop.html"><MonitorDown size={24}/><span><strong>Skip the website. Right-click your PDF.</strong><small>Merge or compress in File Explorer · Get the Windows app</small></span><ArrowUpRight size={18}/></a>}
+
       <h1>{inTools?<>Make PDFs work <span>for you.</span></>:labels[view]}</h1>
       <div className="privacy-line">
         <span className="privacy-icon"><ShieldCheck size={20}/></span>
@@ -143,6 +144,7 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
           }}/>
         {query?<button className="clear-search" aria-label="Clear search" onClick={()=>{setQuery('');search.current?.focus()}}><X size={18}/></button>:<kbd aria-hidden="true">/</kbd>}
       </div>
+      {!native&&<WindowsPromo/>}
     </div>
   </header>;
 
