@@ -48,16 +48,20 @@ with tempfile.TemporaryDirectory() as temp,sync_playwright() as p:
   if u.scheme in ('http','https') and (u.netloc!=origin or r.method not in ['GET','HEAD'] or r.post_data):network.append((r.method,r.url))
  page.on('request',check_request)
  page.route('**/*',lambda route:route.abort() if urlparse(route.request.url).scheme in ('http','https') and (urlparse(route.request.url).netloc!=origin or route.request.method not in ['GET','HEAD']) else route.continue_())
+ mobile=os.getenv('MOBILE_TOOLS')
+ if mobile:page.set_viewport_size({'width':390,'height':844})
  def setup(id,files):
   page.goto(BASE+'#'+id);page.locator('.workspace').wait_for()
   page.get_by_label('Choose local files').set_input_files([str(f) for f in files])
  def run(id,files,settings=None,custom=None,timeout=90000):
   setup(id,files)
   for k,v in (settings or {}).items():
+   if mobile and k=='Left (%)':page.get_by_role('button',name='Edit region').click()
    inp=page.get_by_role('textbox',name='Comment',exact=True) if k=='Comment' else page.get_by_label(k,exact=False)
    if isinstance(v,tuple):inp.select_option(v[0])
    elif isinstance(v,bool):inp.set_checked(v)
    else:inp.fill(str(v))
+  if page.locator('.m-region[open]').count():page.get_by_role('button',name='Done',exact=True).click()
   if custom:custom(page)
   action=page.locator('.settings .primary')
   action.click(timeout=30000)

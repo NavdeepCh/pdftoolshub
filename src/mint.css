@@ -1,0 +1,128 @@
+@media (max-width:680px), (pointer:coarse) and (max-width:1024px){
+  :root:has(.mint,.editor-shell){
+    --bg:#fff;--surface:#fff;--text:#102e2e;--accent:#037464;--muted:#607575;
+    --border:#e7edeb;--soft:#ebf6f2;--on-press:#fff;--accent-hover:#006f62;
+    --press:var(--accent);--green:var(--accent);--accent-soft:var(--soft);--green-bg:var(--soft);
+    --ink:var(--text);--line:var(--border);--shadow:none;
+    --g:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
+    --dock:calc(66px + env(safe-area-inset-bottom));
+    scroll-padding-bottom:var(--dock)
+  }
+  :root[data-theme=dark]:has(.mint,.editor-shell){
+    --bg:#101b1b;--surface:#192929;--soft:#223636;--text:#f2faf7;--accent:#65dfc0;
+    --muted:#aec6c0;--border:#304746;--on-press:#102e2e;--accent-hover:#9ff3dc
+  }
+  [data-tone=mint]{--tile:#dcf6ec;--icon:#006f62}
+  [data-tone=violet]{--tile:#eeeaff;--icon:#6648bb}
+  [data-tone=peach]{--tile:#ffece0;--icon:#b5461b}
+  [data-tone=blue]{--tile:#e4f1ff;--icon:#2260a3}
+  [data-tone=rose]{--tile:#ffedee;--icon:#bd385f}
+  [data-tone=butter]{--tile:#fff3cc;--icon:#91600a}
+  [data-theme=dark] [data-tone=mint]{--tile:#163930;--icon:#75e6c4}
+  [data-theme=dark] [data-tone=violet]{--tile:#302b46;--icon:#c2aeff}
+  [data-theme=dark] [data-tone=peach]{--tile:#402e25;--icon:#ffaf84}
+  [data-theme=dark] [data-tone=blue]{--tile:#1d3449;--icon:#91c5ff}
+  [data-theme=dark] [data-tone=rose]{--tile:#412933;--icon:#ff9db5}
+  [data-theme=dark] [data-tone=butter]{--tile:#39331f;--icon:#fbd676}
+  .mint,.editor-shell .editor-main{margin:auto;max-width:720px;padding:env(safe-area-inset-top) var(--g) calc(var(--dock) + 16px);animation:mint-in .2s ease-out}
+  .mint button,.m-star{display:flex;justify-content:center;align-items:center;min-height:44px;min-width:44px}
+  .mint a{text-decoration:none}
+  .mint header,.m-search,.m-brand,.m-rail,.mint dialog section>div{display:flex;align-items:center}
+  .mint header{height:64px;margin-right:-10px}
+  .mint .m-brand{margin-right:auto;gap:9px;letter-spacing:-.055em;font-size:20px;font-weight:700}
+  .m-brand svg{background:var(--accent);color:var(--on-press);padding:6px;border-radius:11px;width:34px;height:34px}
+  .mint header button:nth-child(2){color:var(--accent)}
+  .mint h1,.workspace .workspace-title h1{font:700 30px/1.14 "DM Sans",sans-serif;letter-spacing:-.055em;margin:6px 0 14px}
+  .mint h1 span,.m-help button,.m-empty button,.m-star[aria-pressed=true]{color:var(--accent)}
+  .m-search{padding:0 4px 0 15px;background:var(--soft);border-radius:14px;color:var(--muted);gap:10px;height:48px}
+  .m-search input{border:0;outline:none;min-width:0;flex:1;background:transparent;color:var(--text);font-size:16px;height:44px}
+  .m-search:focus-within,.mint :focus-visible:not(input),.editor-shell :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .m-rail{overflow:auto;scrollbar-width:none;gap:7px;margin:10px calc(-1 * var(--g)) 12px;padding:3px var(--g);scroll-padding-inline:var(--g)}
+  .m-rail::-webkit-scrollbar{display:none}
+  .m-rail button{flex:none}
+  .m-rail span{padding:8px 15px;border-radius:24px;border:1px solid var(--border);font-size:14px;font-weight:700;transition:background .18s,color .18s}
+  .m-rail [aria-pressed=true] span{background:var(--press);border-color:var(--press);color:var(--on-press)}
+  .m-help{margin:10px 0;color:var(--muted);font-size:14px}
+  .m-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;animation:mint-in .18s ease-out}
+  .m-tile{background:var(--tile);color:var(--text);border-radius:17px;min-height:100px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:9px 3px;text-align:center;transition:transform .16s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .m-tile strong{font-size:clamp(.75rem,3.27vw,.91rem);line-height:1.16;letter-spacing:-.035em;overflow-wrap:anywhere}
+  .m-tile svg{color:var(--icon)}
+  .m-tile:active{transform:scale(.96)}
+  .m-grid.list-view{grid-template-columns:1fr}
+  .list-view .m-tile{flex-direction:row;justify-content:start;padding:12px 18px;min-height:58px;gap:16px}
+  .list-view strong{font-size:16px}
+  .m-empty{text-align:center;margin:40px auto;color:var(--muted)}
+  .m-empty h2{color:var(--text);font-size:20px;margin:12px}
+  .m-empty button{margin:12px auto;font-weight:bold}
+  .mint nav{position:fixed;inset:auto 0 0;z-index:5;height:var(--dock);padding:4px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr)}
+  .mint nav button{flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);transition:color .18s}
+  .mint nav [aria-current]{color:var(--accent)}
+  .mint nav [aria-current] svg,.m-star[aria-pressed=true] svg,.workspace .success-icon{animation:mint-pop .22s ease-out}
+  body:has(.mint dialog[open],.m-region[open]){overflow:hidden}
+  .mint dialog,.m-region{inset:auto 0 0;margin:auto;border:0;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;width:min(100%,560px);max-width:100%;padding:0;max-height:90dvh}
+  .mint dialog[open],.m-region[open]{animation:mint-rise .21s ease-out}
+  .mint dialog::backdrop,.m-region::backdrop{background:#061c1d66}
+  .mint dialog section{padding:14px 22px calc(22px + env(safe-area-inset-bottom))}
+  .mint dialog section>div{justify-content:space-between}
+  .mint dialog h2{margin:0;font-size:21px;letter-spacing:-.04em}
+  .mint dialog section>button,.mint dialog a{display:flex;align-items:center;justify-content:start;width:100%;gap:14px;min-height:52px;font-weight:bold;color:var(--text)}
+  .mint dialog svg{width:21px;color:var(--accent)}
+  .mint dialog p{line-height:1.5;font-size:15px;color:var(--muted);margin-top:10px}
+  .mint .windows-promo{display:flex;grid-column:1/-1;align-items:center;position:relative;gap:8px;height:58px;border-radius:16px;background:var(--soft);padding:0 46px 0 2px}
+  .mint .windows-promo .wp-visual{position:static;width:clamp(74px,24vw,100px);flex:none}
+  .mint .wp-film,.mint .wp-offer{display:none}
+  .mint .maple-scene{display:block;width:100%}
+  .mint .wp-compact{display:grid;align-content:center;gap:2px;min-height:46px;flex:1;color:var(--text)}
+  .mint .wp-compact strong{font:700 clamp(15px,4.2vw,18px)/1.2 "DM Sans",sans-serif;letter-spacing:-.035em}
+  .mint .wp-compact>span{font-size:clamp(11px,3.15vw,13px);font-weight:700;color:var(--accent)}
+  .mint .wp-compact>span:after{content:" ↗"}
+  .mint .windows-promo .wp-visual .wp-motion-control{position:absolute;inset:50% 2px auto auto;transform:translateY(-50%);background:none;color:var(--accent);box-shadow:none;border:0}
+  .editor-shell.app-shell{display:block}
+  .editor-shell .sidebar,.editor-shell .editor-mobile-head,.workspace .workspace-local,.editor-center:has(.preview-empty){display:none}
+  .editor-shell .workspace-header{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:5px;margin:12px -10px 16px}
+  .editor-shell .back{font-size:0;width:44px;height:44px;justify-content:center;gap:0;color:var(--text)}
+  .editor-shell .back svg{width:23px;height:23px}
+  .workspace .workspace-title h1{font-size:21px;margin:0}
+  .workspace-title .tool-icon.big{background:var(--tile);color:var(--icon);height:42px;width:42px;border-radius:13px}
+  .workspace-title p{line-height:1.35}
+  .workspace .editor-grid,.workspace .work-side,.workspace .editor-left{grid-template-columns:minmax(0,1fr);position:static;gap:12px}
+  .workspace .editor-center,.workspace .work-side>.settings,.workspace .work-side>.side-note{grid-area:auto}
+  .workspace .panel{border-radius:18px}
+  .workspace .files-panel:has(.file-list) .panel-heading{margin-bottom:7px}
+  .workspace .page-panel .thumbnail img{height:52px}
+  .workspace .page-panel .panel-heading{margin-bottom:4px}
+  .workspace .seg button:not(.on),.workspace .settings .hint,.workspace .side-note,.workspace .notice,.workspace .dropzone small,.workspace .file-info small{color:color-mix(in srgb,var(--muted),var(--text) 18%)}
+  .workspace .viewer-toolbar{gap:6px;padding:6px}
+  .workspace .pager{gap:3px}
+  .workspace .compression-control input[type=range]{height:44px}
+  .workspace .dropzone{background:var(--soft);padding:14px;gap:10px;border:0;border-radius:13px}
+  .workspace .dropzone>span{display:none}
+  .workspace .dropzone .primary,.workspace .full{min-height:48px;font-size:16px;border-radius:13px}
+  .files-panel:has(.file-list) .dropzone{flex-direction:row;padding:6px}
+  .files-panel:has(.file-list) .dropzone>svg{display:none}
+  .files-panel:has(.file-list) .primary{width:auto;min-height:44px;font-size:14px}
+  .workspace .file-row{grid-template-columns:28px minmax(0,1fr) 44px}
+  .workspace .file-row .icon-button,.workspace .thumb-pagination .icon-button{width:44px;height:44px}
+  .workspace .field :is(select,input:not([type=checkbox])),.workspace .seg button{min-height:44px;font-size:16px;max-width:100%;min-width:0}
+  .workspace .panel,.workspace .field{overflow-wrap:anywhere;min-width:0}
+  .workspace .thumbnail-list{display:flex;overflow-x:auto}
+  .workspace .thumbnail{flex:0 0 70px}
+  .workspace .viewer-toolbar .icon-button{height:44px;width:40px}
+  .workspace .preview-heading{flex-wrap:wrap}
+  .workspace .preview-title small{max-width:54vw}
+  .workspace .settings{scroll-margin-top:14px}
+  .m-region[open]{display:grid;gap:12px;padding:22px 20px calc(22px + env(safe-area-inset-bottom));grid-template-columns:repeat(2,minmax(0,1fr))}
+  .m-region :is(h2,p,button){grid-column:1/-1}
+  .m-search input::placeholder{color:var(--text);opacity:.76}
+  .m-options{margin-top:8px;width:100%;min-height:44px;color:var(--accent);background:var(--soft);font-weight:700;border-radius:12px}
+  .workspace .error{color:var(--text);border-color:var(--icon,#bd385f)}
+  .workspace .progress-track i{background:var(--accent)}
+  .workspace .thumbnail-placeholder{animation:mint-pulse 1.2s infinite alternate}
+  @keyframes mint-in{from{opacity:.3;transform:translateY(4px)}}
+  @keyframes mint-rise{from{transform:translateY(100%)}}
+  @keyframes mint-pop{from{transform:scale(.8)}65%{transform:scale(1.1)}}
+  @keyframes mint-pulse{to{opacity:.45}}
+  @media(prefers-reduced-motion:reduce){
+    .mint,.mint *,.editor-shell *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+}

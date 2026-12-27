@@ -74,32 +74,46 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     artwork=[]
     phone.on('request',lambda r: artwork.append(r.url) if '/art/' in r.url else None)
     phone.goto(BASE,wait_until='networkidle')
-    tiles=phone.locator('.tool-tile')
-    assert tiles.count()==35 and tiles.first.bounding_box()['y']<205
-    assert phone.get_by_text('Private by design. No uploads.',exact=True).is_visible()
-    eighth=tiles.nth(7).bounding_box()
-    assert eighth['y']+eighth['height']<=phone.locator('.phone-dock').bounding_box()['y']
-    phone.set_viewport_size({'width':320,'height':640})
-    sixth=tiles.nth(5).bounding_box()
-    assert sixth['y']+sixth['height']<=phone.locator('.phone-dock').bounding_box()['y'], sixth
-    phone.set_viewport_size({'width':390,'height':844})
-    phone.get_by_role('button',name='List view').click()
-    assert phone.locator('.list-view .tool-tile').count()==35
-    phone.get_by_role('combobox',name='Filter tools').select_option(label='Convert')
-    assert tiles.count()==12
-    phone.get_by_role('button',name='Grid view').click()
-    phone.get_by_role('button',name='Switch to dark mode').click()
-    phone.get_by_role('button',name='Switch to light mode').wait_for()
-    for width,height in [(390,844),(320,640),(680,850),(844,390)]:
+    tiles=phone.locator('.m-tile')
+    def tap(name):phone.get_by_role('button',name=name,exact=True).click()
+    assert tiles.count()==35
+    tap('File privacy')
+    assert 'never uploaded' in phone.get_by_role('dialog').inner_text()
+    tap('Close')
+    for width,height in [(320,640),(360,740),(375,812),(390,844),(412,915),(430,932),(680,850),(844,390),(768,1024),(1024,768)]:
         phone.set_viewport_size({'width':width,'height':height})
-        assert phone.locator('.landscape').evaluate("el=>getComputedStyle(el).backgroundImage")=='none'
-        assert tiles.first.bounding_box()['y']<215
+        assert phone.locator('.landscape').count()==0
         assert phone.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    phone.get_by_role('button',name='Switch to light mode').click()
+        ninth=tiles.nth(8).bounding_box()
+        if height>=640:assert ninth['y']+ninth['height']<=phone.locator('nav').bounding_box()['y']
+        assert tiles.first.bounding_box()['y']==tiles.nth(2).bounding_box()['y']
+        assert phone.locator('.windows-promo').bounding_box()['y']>=ninth['y']+ninth['height']
+    phone.set_viewport_size({'width':390,'height':844})
+    tap('Open navigation');tap('List view')
+    assert phone.locator('.list-view .m-tile').count()==35
+    tap('Convert');assert tiles.count()==12
+    tap('Open navigation');tap('Grid view')
+    tap('Categories');tap('All tools')
+    find=phone.get_by_label('Find a tool')
+    find.fill('shrink');assert tiles.all_text_contents()==['Compress PDF']
+    find.fill('nonexistent');assert phone.get_by_text('No matching tools').is_visible()
+    tap('Clear search')
+    tap('Open navigation');tap('Dark mode');tap('Close')
+    tiles.first.hover();phone.mouse.down();phone.wait_for_timeout(600);phone.mouse.up()
+    tap('Add to favorites')
     phone.reload(wait_until='networkidle')
+    assert phone.locator('html').get_attribute('data-theme')=='dark'
+    tap('Favorites');assert tiles.all_text_contents()==['Merge PDF']
+    tiles.first.click();tap('Remove favorite Merge PDF');tap('Back to tools')
+    assert tiles.count()==0
+    phone.reload(wait_until='networkidle')
+    tap('Recent');assert tiles.all_text_contents()==['Merge PDF']
+    tap('Clear recent tools');assert tiles.count()==0
+    tap('Open navigation');tap('Light mode');tap('Close')
     assert not artwork,artwork
     phone.close()
     print('PASS compact phone layout, grid/list, filters, no mobile artwork, desktop day/dusk',flush=True)
+    if os.getenv('MOBILE_TOOLS'):page.set_viewport_size({'width':390,'height':844})
     def setup(tool,paths):
         page.goto(BASE+'#'+tool);page.locator('.workspace').wait_for()
         page.locator('input[type=file]').set_input_files([str(f) for f in paths])
@@ -154,13 +168,12 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     page.get_by_role('button',name='Reset zoom',exact=True).click();assert page.get_by_text('100%',exact=True).is_visible()
     if os.getenv('PDFTOOLS_EDITOR_SCREENSHOT'):page.screenshot(path=os.environ['PDFTOOLS_EDITOR_SCREENSHOT'],full_page=True)
     print('PASS preview',flush=True)
-    page.goto(BASE+'#home');page.set_viewport_size({'width':390,'height':844});page.locator('.tool-card').first.wait_for()
+    page.goto(BASE+'#home');page.set_viewport_size({'width':390,'height':844});page.locator('.m-tile').first.wait_for()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.get_by_role('button',name='Open navigation').click()
-    assert page.locator('.sidebar.mobile-open').is_visible()
-    assert page.locator('.sidebar .nav-group .nav-item>span').first.is_visible()
-    page.get_by_role('button',name='Close sidebar').click()
-    assert page.locator('.sidebar.mobile-open').count()==0
+    assert page.get_by_role('dialog').is_visible()
+    page.get_by_role('button',name='Close',exact=True).click()
+    assert not page.get_by_role('dialog').is_visible()
     if os.getenv('PDFTOOLS_MOBILE_SCREENSHOT'):page.screenshot(path=os.environ['PDFTOOLS_MOBILE_SCREENSHOT'],full_page=True)
     setup('sign',[a])
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

@@ -1,3 +1,4 @@
+import {MintHome,useMint} from './Mint';
 import {useEffect, useRef, useState} from 'react';
 import {
   FileStack, Search, Sun, Moon, ShieldCheck, Menu, PanelLeftClose, PanelLeftOpen,
@@ -11,8 +12,8 @@ import {roadmap} from './roadmap';
 import {WindowsPromo} from './WindowsPromo';
 
 type Category = typeof categories[number];
-type View = Category | 'Favorites' | 'Recent' | 'In progress';
-type Props = {
+export type View = Category | 'Favorites' | 'Recent' | 'In progress';
+export type Props = {
   active: Tool | null;
   select: (t:Tool | null)=>void;
   children: React.ReactNode;
@@ -53,7 +54,9 @@ function Brand({home}:{home:()=>void}){
   </button>;
 }
 
-export function Dashboard({active, select, children, dark, setDark, favorites, recent, toggleFavorite, clearRecent}:Props){
+export function Dashboard(props:Props){
+  const mint=useMint();
+  const {active, select, children, dark, setDark, favorites, recent, toggleFavorite, clearRecent}=props;
   const [view,setView] = useState<View>('All tools');
   const [query,setQuery] = useState('');
   const [homeCollapsed,setHomeCollapsed] = useState(true);
@@ -104,6 +107,8 @@ export function Dashboard({active, select, children, dark, setDark, favorites, r
     sidebar.current?.querySelector<HTMLButtonElement>('.sidebar-close')?.focus();
     return()=>{document.body.style.overflow=prev;media.removeEventListener('change',onWidth)};
   },[mobileOpen]);
+
+  if(mint&&!active)return <MintHome {...props} {...{view,setView,query,setQuery,navigate,list,setList}}/>;
 
   const navButton = (name:View,Icon:LucideIcon,count?:number)=>{
     const current = active ? active.category===name : view===name;

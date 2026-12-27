@@ -61,10 +61,11 @@ with sync_playwright() as p:
             promo.get_by_role('button',name='Pause Windows app animation').click()
             expect(promo.locator('.maple-sheet')).to_have_css('animation-play-state','paused')
             promo.get_by_role('button',name='Play Windows app animation').click()
-            assert page.locator('.landscape').evaluate("e=>getComputedStyle(e).backgroundImage")=='none'
-            assert page.locator('.tool-card').first.is_visible()
+            assert page.locator('.landscape').count()==0
+            assert page.locator('.m-tile').first.is_visible()
             expect(promo).to_have_attribute('data-running','true')
     page.set_viewport_size({'width':1440,'height':900})
+    page.locator('.wp-film').wait_for()
     page.emulate_media(reduced_motion='reduce')
     expect(promo).to_have_attribute("data-reduced","true")
     assert not promo.locator('.wp-motion-control').is_visible()

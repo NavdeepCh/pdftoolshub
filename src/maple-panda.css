@@ -1,7 +1,7 @@
 .maple-scene{display:none}
 .maple-panda,.maple-paw,.maple-eye,.maple-tail,.maple-sheet,.maple-done{transform-box:fill-box;transform-origin:center}
 .maple-panda,.maple-tail{transform-origin:center bottom}
-@media(max-width:680px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
+@media(max-width:680px),(pointer:coarse) and (max-width:1024px){
   .wp-visual .wp-film{display:none}
   .maple-scene{display:block;width:100%;max-width:360px;margin:auto;border-radius:12px}
   .maple-scene .maple-panda{animation:maple-catch 6s ease-in-out infinite}
