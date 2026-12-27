@@ -1,3 +1,4 @@
+import {Inbox,SaveDocument,androidApp} from './Android';
 import {useState,useEffect,useRef,useMemo} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Star,ShieldCheck,ArrowLeft,UploadCloud,X,FileText,ArrowUp,ArrowDown,Download,CheckCircle2,AlertCircle,LoaderCircle,Plus,Eye} from 'lucide-react';
@@ -19,6 +20,7 @@ function App(){
  const [active,setActive]=useState<Tool|null>(currentTool),[dark,setDark]=useState(()=>{try{return localStorage.getItem('theme')==='dark'||(!localStorage.getItem('theme')&&matchMedia('(prefers-color-scheme: dark)').matches)}catch{return false}});
  const [favorites,setFavorites]=useToolHistory('pdfhub-favorites'),[recent,setRecent]=useToolHistory('pdfhub-recent');
  const mint=useMint();
+ const received=useRef<File[]>([]);
  const [task,setTask]=useState(0);
  const chooseTheme=(value:boolean)=>{setDark(value);try{localStorage.setItem('theme',value?'dark':'light')}catch{}};
  useEffect(()=>{
@@ -37,9 +39,9 @@ function App(){
  const select=(t:Tool|null)=>{history.pushState(null,'',t?pathFor(t):'./');setActive(t);window.scrollTo(0,0)};
  useEffect(()=>{document.title=active?active.name+' | PDFToolsHub':'PDFToolsHub — Free private PDF utilities'},[active]);
  const toggleFavorite=(id:ToolId)=>setFavorites(old=>old.includes(id)?old.filter(v=>v!==id):[id,...old]);
- return <Dashboard active={active} select={select} dark={dark} setDark={chooseTheme} favorites={favorites} recent={recent} toggleFavorite={toggleFavorite} clearRecent={()=>setRecent([])}>{active&&<Workspace key={active.id+task} reset={()=>{setTask(n=>n+1);window.scrollTo(0,0)}} favorite={favorites.includes(active.id)} toggle={()=>toggleFavorite(active.id)} tool={active} goBack={()=>select(null)} />}</Dashboard>
+ return <>{androidApp&&<Inbox open={(t,files)=>{received.current=files;select(t)}}/>}<Dashboard active={active} select={select} dark={dark} setDark={chooseTheme} favorites={favorites} recent={recent} toggleFavorite={toggleFavorite} clearRecent={()=>setRecent([])}>{active&&<Workspace received={received} key={active.id+task} reset={()=>{setTask(n=>n+1);window.scrollTo(0,0)}} favorite={favorites.includes(active.id)} toggle={()=>toggleFavorite(active.id)} tool={active} goBack={()=>select(null)} />}</Dashboard></>
 }
-function Workspace({tool,goBack,favorite,toggle,reset}:{tool:Tool;goBack:()=>void;favorite:boolean;toggle:()=>void;reset:()=>void}){
+function Workspace({tool,goBack,favorite,toggle,reset,received}:{received:React.RefObject<File[]>;tool:Tool;goBack:()=>void;favorite:boolean;toggle:()=>void;reset:()=>void}){
  const mint=useMint();
  const [files,setFiles]=useState<File[]>([]),[opts,setOpts]=useState<Options>({...initialOptions,position:tool.id==='watermark'?'center':'bottom-right',pages:['sign','annotate','redact'].includes(tool.id)?'1':'',mode:tool.id==='certsign'?'sign':tool.id==='annotate'?'highlight':tool.id==='batch'?'compress':''}),[count,setCount]=useState<number|null>(null),[page,setPage]=useState(1),[busy,setBusy]=useState(false),[progress,setProgress]=useState(''),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null),[drag,setDrag]=useState(false),[inspectBusy,setInspectBusy]=useState(false),[draw,setDraw]=useState(false),[previewIndex,setPreviewIndex]=useState(0),[previewOutput,setPreviewOutput]=useState(false),[outputPage,setOutputPage]=useState(1);
  const [fromExplorer,setFromExplorer]=useState(false);
@@ -51,6 +53,7 @@ function Workspace({tool,goBack,favorite,toggle,reset}:{tool:Tool;goBack:()=>voi
  const update=<K extends keyof Options>(key:K,value:Options[K])=>{setOpts(o=>({...o,[key]:value}));setResult(null);setPreviewOutput(false);setError('')};
  const addFiles=(add:FileList|File[])=>{setError('');setResult(null);const checked=Array.from(add);if(!checked.length)return;if(checked.some(f=>officeExt?!f.name.toLowerCase().endsWith('.'+officeExt):isImage?!/\.(jpg|jpeg|png|webp)$/i.test(f.name):!/\.pdf$/i.test(f.name))){setError('Choose '+inputLabel+' files.');return;}setFromExplorer(false);const next=multiple?[...files,...checked]:[checked[0]];if(tool.id==='compare'&&next.length>2){setError('Choose exactly two PDFs. Remove a file before adding another.');return;}if(next.length>60||next.reduce((n,f)=>n+f.size,0)>200*1024*1024){setError('For browser stability, use up to 60 files and 200 MB per job.');return;}setFiles(next);setPage(1);setPreviewIndex(0);setPreviewOutput(false);};
  useEffect(()=>{
+  if(received.current.length){addFiles(received.current);received.current=[];}
   if(!native||!location.search.includes('selected=1'))return;
   let cancelled=false;
   selectedFiles().then(chosen=>{if(!cancelled){addFiles(chosen);setFromExplorer(true);history.replaceState(null,'',location.pathname)}}).catch(e=>{if(!cancelled)setError(e.message)});
@@ -112,7 +115,7 @@ function Workspace({tool,goBack,favorite,toggle,reset}:{tool:Tool;goBack:()=>voi
  {tool.id==='preview'?<p className="hint">Use the page controls to browse your document. Nothing is uploaded.</p>:<><button className="primary full" disabled={!canRun} onClick={process}>{busy?<><LoaderCircle className="spin" size={18}/> Working…</>:<>{action}</>}</button>{tool.id==='merge'&&files.length<2&&<small className="muted">Choose at least two PDFs.</small>}</>}
  {busy&&<div className="progress" role="status"><div className="progress-track"><i/></div>{progress}</div>}</div>
  {error&&<div className="error" role="alert"><AlertCircle size={20}/><div><strong>Couldn't complete the request</strong><p>{error}</p></div></div>}
- {result&&<div className="panel result" ref={resultRef} role="status"><div className="success-icon"><CheckCircle2 size={24}/></div><h2>Ready to download</h2><p className="filename">{result.name}</p><p>{sizeLabel(result.bytes.length)}{tool.id==='compress'&&first?' · '+Math.max(0,Math.round((1-result.bytes.length/first.size)*100))+'% smaller':''}</p>{result.note&&<p className="notice">{result.note}</p>}{outputFile&&<button className="secondary full" onClick={()=>{setPreviewOutput(!showOutput);setOutputPage(1)}}><Eye size={17}/> {showOutput?'View source':'Preview output'}</button>}<button className="primary full" onClick={download}><Download size={18}/> Download file</button>{mint&&<button className="secondary full" onClick={reset}>Start again</button>}</div>}
+ {result&&<div className="panel result" ref={resultRef} role="status"><div className="success-icon"><CheckCircle2 size={24}/></div><h2>{androidApp?'Ready to save':'Ready to download'}</h2><p className="filename">{result.name}</p><p>{sizeLabel(result.bytes.length)}{tool.id==='compress'&&first?' · '+Math.max(0,Math.round((1-result.bytes.length/first.size)*100))+'% smaller':''}</p>{result.note&&<p className="notice">{result.note}</p>}{outputFile&&<button className="secondary full" onClick={()=>{setPreviewOutput(!showOutput);setOutputPage(1)}}><Eye size={17}/> {showOutput?'View source':'Preview output'}</button>}{androidApp?<SaveDocument key={result.name} result={result}/>:<button className="primary full" onClick={download}><Download size={18}/> Download file</button>}{mint&&<button className="secondary full" onClick={reset}>Start again</button>}</div>}
  
  <div className="side-note"><ShieldCheck size={17}/> Processed in your browser, on this device. Your files are never uploaded.</div></aside></div></section>;
 }

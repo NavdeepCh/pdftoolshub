@@ -1,0 +1,9 @@
+<resources>
+  <color name="mint">#037464</color>
+  <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:colorAccent">@color/mint</item>
+    <item name="android:windowBackground">@android:color/white</item>
+    <item name="android:statusBarColor">@color/mint</item>
+    <item name="android:navigationBarColor">@color/mint</item>
+  </style>
+</resources>

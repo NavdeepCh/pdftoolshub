@@ -105,7 +105,7 @@ export function MintHome({view,query,setQuery,navigate,list,setList,setView,sele
           }}>
           <t.icon size={29} strokeWidth={1.9}/><strong>{t.name}</strong>
         </a>
-        {i===8&&!native&&!ids&&view==='All tools'&&!query.trim()&&<WindowsPromo compact/>}
+        {i===8&&!native&&!window.HubAndroid&&!ids&&view==='All tools'&&!query.trim()&&<WindowsPromo compact/>}
       </Fragment>)}
     </div>
     {!results.length&&<section className="m-empty">
@@ -125,8 +125,8 @@ export function MintHome({view,query,setQuery,navigate,list,setList,setView,sele
         <button onClick={()=>setDark(!dark)}><Theme/>{dark?'Light':'Dark'} mode</button>
         <button onClick={()=>{setList(!list);close()}}><Layout/>{list?'Grid':'List'} view</button>
         <button onClick={()=>setSheet('Privacy')}><ShieldCheck/>File privacy</button>
-        {!native&&<a href="./desktop.html"><FileStack/>Get the Windows App ↗</a>}
-        <a href="https://github.com/NavdeepCh/pdftoolshub" rel="noreferrer" target="_blank"><GitBranch/>GitHub ↗</a>
+        {!native&&!window.HubAndroid&&<a href="./desktop.html"><FileStack/>Get the Windows App ↗</a>}
+        {!window.HubAndroid&&<a href="https://github.com/NavdeepCh/pdftoolshub" rel="noreferrer" target="_blank"><GitBranch/>GitHub ↗</a>}
         <p>Hold any tool or use the star in its workspace to change favorites.</p>
       </>}
       {sheet==='Categories'&&categories.map(c=><button key={c} onClick={()=>go(c)}>{c}{view===c&&<Check/>}</button>)}
